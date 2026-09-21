@@ -1,6 +1,6 @@
 ---
 title: "Project Proposal"
-author: "Team name - Team member 1, Team member 2, Team member 3, Team member 4"
+author: "Team name - Alex Chu, Eli Coustan, Matthew Del Preto"
 format: pdf
 execute: 
   warning: false
@@ -29,7 +29,7 @@ editor: visual
 
 . . .
 
-### Codebook 
+### Codebook
 
 . . .
 
@@ -49,7 +49,7 @@ editor: visual
 
 . . .
 
-### Codebook 
+### Codebook
 
 . . .
 
@@ -71,12 +71,12 @@ editor: visual
 
 . . .
 
-### Codebook 
+### Codebook
 
 . . .
 
 \pagebreak
 
-##  AI Disclosure
+## AI Disclosure
 
 . .
