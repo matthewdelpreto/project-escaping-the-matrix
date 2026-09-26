@@ -12,7 +12,11 @@ editor: visual
 #| label: load-pkg-data
 
 library(arrow)
+library(tidyverse)
+library(tidymodels)
 taxi_trips_2025_1 <- read_parquet("data/taxi/yellow_tripdata_2025-01.parquet")
+
+listings <- read_csv("data/AirBnB/listings.csv")
 ```
 
 ## Data set 1
