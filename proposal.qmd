@@ -1,6 +1,6 @@
 ---
 title: "Project Proposal"
-author: "Team name - Alex Chu, Eli Coustan, Matthew Del Preto"
+author: "Escaping the Matrix - Alex Chu, Eli Coustan, Matthew Del Preto"
 format: pdf
 execute: 
   warning: false
@@ -12,6 +12,7 @@ editor: visual
 #| label: load-pkg-data
 
 library(arrow)
+library(tidyverse)
 taxi_trips_2025_1 <- read_parquet("data/taxi/yellow_tripdata_2025-01.parquet")
 ```
 
@@ -46,6 +47,36 @@ taxi_trips_2025_1 <- read_parquet("data/taxi/yellow_tripdata_2025-01.parquet")
 . . .
 
 ### Variables
+```{r}
+#| label: plot-taxi-fares
+
+set.seed(384821)
+
+taxi_trips_2025_1 |> 
+  filter(
+    fare_amount <= 100,
+    fare_amount > 0,
+    trip_distance < 25,
+    trip_distance > 0,
+    payment_type %in% c(0, 1, 2)
+  ) |> 
+  mutate(
+    payment_type = case_when(
+      payment_type == 0 ~ "Flex Fare",
+      payment_type == 1 ~ "Credit Card",
+      payment_type == 2 ~ "Cash"
+    )
+  ) |> 
+  slice_sample(n = 25000) |> 
+  ggplot(aes(x = trip_distance, y = fare_amount, color = payment_type)) +
+  geom_point(size = 1, alpha = .5) +
+  guides(color = guide_legend(override.aes=list(size=8))) +
+  labs(
+    x = "Trip Distance (miles)",
+    y = "Fare Amount ($)",
+    color = "Payment Type"
+  )
+```
 
 . . .
 
