@@ -10,9 +10,9 @@ editor: visual
 
 ```{r}
 #| label: load-pkg-data
-# add packages as needed
 
-# add code to load data sets
+library(arrow)
+taxi_trips_2025_1 <- read_parquet("data/taxi/yellow_tripdata_2025-01.parquet")
 ```
 
 ## Data set 1
