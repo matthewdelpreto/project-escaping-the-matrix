@@ -39,7 +39,11 @@ taxi_trips_2025_1 <- read_parquet("data/taxi/yellow_tripdata_2025-01.parquet")
 
 ### Data description
 
-. . .
+The source of the data is the nyc.gov website, obtained online (<https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page>). The NYC government describes the data collection process as the following:
+
+"The data used in the attached datasets were collected and provided to the NYC Taxi and Limousine Commission (TLC) by technology providers authorized under the Taxicab & Livery Passenger Enhancement Programs (TPEP/LPEP). The trip data was not created by the TLC, and TLC makes no representations as to the accuracy of these data".
+
+Each observation contains data about a single yellow taxi trip in New York City in January 2025. The characteristics measured are pickup and drop-off dates/times, passenger counts, trip distances, pickup and drop-off locations, fare amounts, tip and toll amounts, congestion and airport charges, and payment types.
 
 ### Research question
 
