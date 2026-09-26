@@ -59,28 +59,6 @@ Each observation contains data about a single yellow taxi trip in New York City 
 
 \pagebreak
 
-## Data set 3 (optional)
-
-\[Delete this section if you are not proposing a third data set\]
-
-### Data description
-
-. . .
-
-### Research question
-
-. . .
-
-### Variables
-
-. . .
-
-### Codebook
-
-. . .
-
-\pagebreak
-
 ## AI Disclosure
 
 . .
