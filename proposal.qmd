@@ -23,9 +23,25 @@ listings <- read_csv("data/AirBnB/listings.csv")
 
 ### Data description
 
+We got the dataset from Inside Airbnb (<https://insideairbnb.com/get-the-data/>), which is an independent project that provides Airbnb data from various cities around the globe. The specific dataset we downloaded contained details about listings from New York City.
+
+This specific dataset was released/updated on June 14, 2026. According to the site, the data is sourced from publicly available information on Airbnb's website. The document's methodology for New York City's data describes searching Airbnb's website for listings and visiting individual listing pages to collect information about each listing.
+
+As for the data itself, the dataset contains information about listings in New York City. There are columns for different observations (both quantitative and categorical), including price, property and room type, borough/neighborhood, number of bedrooms and bathrooms, number of guests accommodated, host superhost status, number of reviews, and review scores, etc...
+
 . . .
 
 ### Research question
+
+**Research Question:** What characteristics of Airbnb listings are associated with nightly prices in New York City?
+
+**Topic and Motivation**
+
+We aim to investigate the relationship between certain characteristics of Airbnb listings and their corresponding prices. We thought this would be interesting to explore, especially in a large and busy city like New York City, where many different factors may influence the price of an Airbnb. We also wanted to put ourselves in the shoes of Airbnb hosts and better understand what goes into setting a price, competing with other hosts, and listing profitability. Since everyone in our group has used Airbnb before, we thought this would be a fun and relatable topic to investigate.
+
+**Potential Audience**
+
+We foresee our potential audience being Airbnb hosts, travelers, and Airbnb itself. Hosts may use the analysis to better understand how the Airbnb market works in New York City, what characteristics guests may be willing to pay more for, and how their listing compares to others in the same area. Travelers may also find the analysis useful for understanding what factors contribute to the prices they see while searching and whether a listing is reasonably priced compared to similar options. Airbnb itself may also find the analysis useful for understanding pricing patterns across listings and locations.
 
 . . .
 
@@ -47,10 +63,10 @@ The source of the data is the nyc.gov website, obtained online (<https://www.nyc
 
 "The data used in the attached datasets were collected and provided to the NYC Taxi and Limousine Commission (TLC) by technology providers authorized under the Taxicab & Livery Passenger Enhancement Programs (TPEP/LPEP). The trip data was not created by the TLC, and TLC makes no representations as to the accuracy of these data".
 
-<<<<<<< HEAD
-. . .
+\<\<\<\<\<\<\< HEAD . . .
 
 ### Variables
+
 ```{r}
 #| label: plot-taxi-fares
 
@@ -96,8 +112,7 @@ taxi_trips_2025_1 |>
 
 ### Data description
 
-. . .
-Each observation contains data about a single yellow taxi trip in New York City in January 2025. The characteristics measured are pickup and drop-off dates/times, passenger counts, trip distances, pickup and drop-off locations, fare amounts, tip and toll amounts, congestion and airport charges, and payment types.
+. . . Each observation contains data about a single yellow taxi trip in New York City in January 2025. The characteristics measured are pickup and drop-off dates/times, passenger counts, trip distances, pickup and drop-off locations, fare amounts, tip and toll amounts, congestion and airport charges, and payment types.
 
 ### Research question
 
