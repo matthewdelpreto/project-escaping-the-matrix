@@ -47,9 +47,62 @@ We foresee our potential audience being Airbnb hosts, travelers, and Airbnb itse
 
 ### Variables
 
+```{r}
+#| label: price-distribution-filtered
+
+listings <- listings |>
+  mutate(price = parse_number(price))
+
+listings |>
+  filter(price <= 800) |>
+  ggplot(aes(x = price)) +
+  geom_histogram(bins = 50, fill = "steelblue", color = "white") +
+  labs(
+    title = "Distribution of Airbnb Nightly Prices in NYC",
+    subtitle = "Listings priced at $800 or less",
+    x = "Nightly Price (USD)",
+    y = "Number of Listings"
+  ) +
+  theme_minimal()
+```
+
+Because of the presence of extreme outliers, I filtered the price to be 800\$ or less.
+
+**List of variables to be considered predictors:**
+
+neighbourhood_group_cleansed: The borough where the listing is located.
+
+neighbourhood_cleansed: The neighborhood where the listing is located.
+
+room_type: The type of room (private, shared, etc.)
+
+property_type: The type of property listed.
+
+accommodates: The maximum number of guests the listing can accommodate.
+
+bedrooms: The number of bedrooms.
+
+bathrooms: The number of bathrooms.
+
+beds: The number of beds.
+
+minimum_nights: The minimum number of nights required for a reservation.
+
+host_is_superhost: Whether the host has Superhost status.
+
+number_of_reviews: The total number of reviews received by the listing.
+
+review_scores_rating: The listing's overall review rating.
+
+availability_365: The number of days the listing is available over the next 365 days.
+
 . . .
 
 ### Codebook
+
+There is a data dictionary provided on the Inside Airbnb website that I have been referencing for this dataset. The link to the sheet is: <https://docs.google.com/spreadsheets/d/1iWCNJcSutYqpULSQHlNyGInUvHg2BoUGoNRIGa6Szc4/edit?gid=1322284596#gid=1322284596>
+
+And the link to the Inside Airbnb website is: <https://insideairbnb.com/get-the-data/> where this data dictionary can be found.
 
 . . .
 
@@ -129,5 +182,9 @@ taxi_trips_2025_1 |>
 \pagebreak
 
 ## AI Disclosure
+
+Chatgpt was used to help us refresh on how to turn the price characters into numeric values using parse_number in this line of code:
+
+listings \<- listings \|\> mutate(price = parse_number(price))
 
 . .
