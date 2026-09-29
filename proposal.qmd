@@ -29,8 +29,6 @@ This specific dataset was released/updated on June 14, 2026. According to the si
 
 As for the data itself, the dataset contains information about listings in New York City. There are columns for different observations (both quantitative and categorical), including price, property and room type, borough/neighborhood, number of bedrooms and bathrooms, number of guests accommodated, host superhost status, number of reviews, and review scores, etc...
 
-. . .
-
 ### Research question
 
 **Research Question:** What characteristics of Airbnb listings are associated with nightly prices in New York City?
@@ -42,8 +40,6 @@ We aim to investigate the relationship between certain characteristics of Airbnb
 **Potential Audience**
 
 We foresee our potential audience being Airbnb hosts, travelers, and Airbnb itself. Hosts may use the analysis to better understand how the Airbnb market works in New York City, what characteristics guests may be willing to pay more for, and how their listing compares to others in the same area. Travelers may also find the analysis useful for understanding what factors contribute to the prices they see while searching and whether a listing is reasonably priced compared to similar options. Airbnb itself may also find the analysis useful for understanding pricing patterns across listings and locations.
-
-. . .
 
 ### Variables
 
@@ -70,41 +66,37 @@ Because of the presence of extreme outliers, I filtered the price to be 800\$ or
 
 **List of variables to be considered predictors:**
 
-neighbourhood_group_cleansed: The borough where the listing is located.
+- neighbourhood_group_cleansed: The borough where the listing is located.
 
-neighbourhood_cleansed: The neighborhood where the listing is located.
+- neighbourhood_cleansed: The neighborhood where the listing is located.
 
-room_type: The type of room (private, shared, etc.)
+- room_type: The type of room (private, shared, etc.)
 
-property_type: The type of property listed.
+- property_type: The type of property listed.
 
-accommodates: The maximum number of guests the listing can accommodate.
+- accommodates: The maximum number of guests the listing can accommodate.
 
-bedrooms: The number of bedrooms.
+- bedrooms: The number of bedrooms.
 
-bathrooms: The number of bathrooms.
+- bathrooms: The number of bathrooms.
 
-beds: The number of beds.
+- beds: The number of beds.
 
-minimum_nights: The minimum number of nights required for a reservation.
+- minimum_nights: The minimum number of nights required for a reservation.
 
-host_is_superhost: Whether the host has Superhost status.
+- host_is_superhost: Whether the host has Superhost status.
 
-number_of_reviews: The total number of reviews received by the listing.
+- number_of_reviews: The total number of reviews received by the listing.
 
-review_scores_rating: The listing's overall review rating.
+- review_scores_rating: The listing's overall review rating.
 
-availability_365: The number of days the listing is available over the next 365 days.
-
-. . .
+- availability_365: The number of days the listing is available over the next 365 days.
 
 ### Codebook
 
 There is a data dictionary provided on the Inside Airbnb website that I have been referencing for this dataset. The link to the sheet is: <https://docs.google.com/spreadsheets/d/1iWCNJcSutYqpULSQHlNyGInUvHg2BoUGoNRIGa6Szc4/edit?gid=1322284596#gid=1322284596>
 
 And the link to the Inside Airbnb website is: <https://insideairbnb.com/get-the-data/> where this data dictionary can be found.
-
-. . .
 
 \pagebreak
 
@@ -114,9 +106,19 @@ And the link to the Inside Airbnb website is: <https://insideairbnb.com/get-the-
 
 The source of the data is the nyc.gov website, obtained online (<https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page>). The NYC government describes the data collection process as the following:
 
-"The data used in the attached datasets were collected and provided to the NYC Taxi and Limousine Commission (TLC) by technology providers authorized under the Taxicab & Livery Passenger Enhancement Programs (TPEP/LPEP). The trip data was not created by the TLC, and TLC makes no representations as to the accuracy of these data".
+"The data used in the attached datasets were collected and provided to the NYC Taxi and Limousine Commission (TLC) by technology providers authorized under the Taxicab & Livery Passenger Enhancement Programs (TPEP/LPEP). The trip data was not created by the TLC, and TLC makes no representations as to the accuracy of these data."
 
-\<\<\<\<\<\<\< HEAD . . .
+### Research question
+
+**Research Question:** What characteristics of a taxi ride impact total fare or the presence of a tip?
+
+**Topic and Motivation**
+
+Who doesn't love a classic NYC Yellow Taxi? If we were to choose this project, we would investigate various factors that appear to correlate with the amount of money that people spend on their base fare or the amount that they tip. While obviously some of these factors are directly correlated with trip cost (taxis bill at per minute and per mile rates), things like number of passengers, if a trip is to/from an airport, and payment type may provide other valuable insights.
+
+**Potential Audience**
+
+We think that these insights could be useful for taxi drivers, as they consider what sort of rides are likely to lead to higher (or lower) fares. There are also potentially policy implications that arise from some of these factors, such as the NYC Congestion Pricing Zone or the amount of tolls people pay that could provide useful insights for people advocating for lower (or higher) fees and policymakers considering the impact that tolls and fees have on taxi drivers. 
 
 ### Variables
 
@@ -151,40 +153,66 @@ taxi_trips_2025_1 |>
   )
 ```
 
-. . .
+**Sourced directly from the [data dictionary](https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf)
+
+Potential Predictors:
+- tpep_pickup_datetime: The date and time when the meter was engaged.
+
+- tpep_dropoff_datetime: The date and time when the meter was disengaged.
+
+- passenger_count: The number of passengers in the vehicle.
+
+- trip_distance: The elapsed trip distance in miles reported by the taximeter.
+
+- RatecodeID: The final rate code in effect at the end of the trip.
+
+- PULocationID: TLC Taxi Zone in which the taximeter was engaged.
+
+- DOLocationID: TLC Taxi Zone in which the taximeter was disengaged.
+
+- payment_type: A numeric code signifying how the passenger paid for the trip.
+
+- tip_amount: Tip amount (populated for credit card tips only).
+
+- tolls_amount: Total amount of all tolls paid in trip.
+
+- congestion_surcharge: Total amount collected for NYS congestion surcharge.
+
+- airport_fee: For pick up only at LaGuardia and John F. Kennedy Airports.
+
+- cbd_congestion_fee: Per-trip charge for MTA's Congestion Relief Zone.
 
 ### Codebook
 
-. . .
+*Sourced directly from the [provided data dictionary](https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf). Some descriptions shortened for clarity/brevity.*
 
-\pagebreak
-
-## Data set 3 (optional)
-
-\[Delete this section if you are not proposing a third data set\]
-
-### Data description
-
-. . . Each observation contains data about a single yellow taxi trip in New York City in January 2025. The characteristics measured are pickup and drop-off dates/times, passenger counts, trip distances, pickup and drop-off locations, fare amounts, tip and toll amounts, congestion and airport charges, and payment types.
-
-### Research question
-
-. . .
-
-### Variables
-
-. . .
-
-### Codebook
-
-. . .
+| Variable  | Description               |
+|:----------|:--------------------------|
+| VendorID | A code indicating the TPEP provider that provided the record. |
+| tpep_pickup_datetime | The date and time when the meter was engaged. |
+| tpep_dropoff_datetime | The date and time when the meter was disengaged. |
+| passenger_count | The number of passengers in the vehicle. |
+| trip_distance | The elapsed trip distance in miles reported by the taximeter. |
+| RatecodeID | The final rate code in effect at the end of the trip. |
+| store_and_fwd_flag | Whether the trip record was held in vehicle memory before sending to the vendor. |
+| PULocationID | TLC Taxi Zone in which the taximeter was engaged. |
+| DOLocationID | TLC Taxi Zone in which the taximeter was disengaged. |
+| payment_type | A numeric code signifying how the passenger paid for the trip. |
+| fare_amount | The time-and-distance fare calculated by the meter. |
+| extra | Miscellaneous extras and surcharges. |
+| mta_tax | Tax that is automatically triggered based on the metered rate in use. |
+| tip_amount | Tip amount (populated for credit card tips only). |
+| tolls_amount | Total amount of all tolls paid in trip. |
+| improvement_surcharge | Improvement surcharge assessed trips. |
+| total_amount | The total amount charged to passengers. |
+| congestion_surcharge | Total amount collected for NYS congestion surcharge. |
+| airport_fee | For pick up only at LaGuardia and John F. Kennedy Airports. |
+| cbd_congestion_fee | Per-trip charge for MTA's Congestion Relief Zone. |
 
 \pagebreak
 
 ## AI Disclosure
 
-Chatgpt was used to help us refresh on how to turn the price characters into numeric values using parse_number in this line of code:
+ChatGPT was used to help us refresh on how to turn the price characters into numeric values using parse_number in this line of code:
 
 listings \<- listings \|\> mutate(price = parse_number(price))
-
-. .
