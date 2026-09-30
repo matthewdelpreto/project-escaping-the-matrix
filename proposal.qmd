@@ -108,6 +108,8 @@ The source of the data is the nyc.gov website, obtained online (<https://www.nyc
 
 "The data used in the attached datasets were collected and provided to the NYC Taxi and Limousine Commission (TLC) by technology providers authorized under the Taxicab & Livery Passenger Enhancement Programs (TPEP/LPEP). The trip data was not created by the TLC, and TLC makes no representations as to the accuracy of these data."
 
+This dataset includes each ride as a separate observation, including details on dropoff/pickup location, ride time, cost, and other misc. details (number of passengers, payment type).
+
 ### Research question
 
 **Research Question:** What characteristics of a taxi ride impact total fare or the presence of a tip?
@@ -118,44 +120,37 @@ Who doesn't love a classic NYC Yellow Taxi? If we were to choose this project, w
 
 **Potential Audience**
 
-We think that these insights could be useful for taxi drivers, as they consider what sort of rides are likely to lead to higher (or lower) fares. There are also potentially policy implications that arise from some of these factors, such as the NYC Congestion Pricing Zone or the amount of tolls people pay that could provide useful insights for people advocating for lower (or higher) fees and policymakers considering the impact that tolls and fees have on taxi drivers. 
+We think that these insights could be useful for taxi drivers as they consider what sort of rides are likely to lead to higher (or lower) fares. There are also potentially policy implications that arise from some of these factors, such as the amount of tolls people pay, that could provide useful insights for people advocating for changes to toll pricing and for policymakers considering the impact that tolls have on taxi drivers. 
 
 ### Variables
 
 ```{r}
 #| label: plot-taxi-fares
 
-set.seed(384821)
-
 taxi_trips_2025_1 |> 
   filter(
-    fare_amount <= 100,
-    fare_amount > 0,
-    trip_distance < 25,
-    trip_distance > 0,
-    payment_type %in% c(0, 1, 2)
+    fare_amount <= 200,
+    fare_amount > 0
   ) |> 
-  mutate(
-    payment_type = case_when(
-      payment_type == 0 ~ "Flex Fare",
-      payment_type == 1 ~ "Credit Card",
-      payment_type == 2 ~ "Cash"
-    )
-  ) |> 
-  slice_sample(n = 25000) |> 
-  ggplot(aes(x = trip_distance, y = fare_amount, color = payment_type)) +
-  geom_point(size = 1, alpha = .5) +
-  guides(color = guide_legend(override.aes=list(size=8))) +
+  ggplot(aes(x = fare_amount)) +
+  geom_histogram() +
+  scale_x_continuous(
+    breaks = c(0,25,50,75,100,125,150,175,200,225,250)
+  ) +
   labs(
-    x = "Trip Distance (miles)",
-    y = "Fare Amount ($)",
-    color = "Payment Type"
+    x = "Fare Amount ($)",
+    y = "Number of Rides",
+    title = "Distribution of Fare Amount",
+    subtitle = "for NYC Yellow Taxi rides in Jan 2025"
   )
 ```
 
-**Sourced directly from the [data dictionary](https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf)
+This example plot of fare amount excludes what we saw as extreme outliers (fares of above $200) or clear mistakes (fares equal to or below \$0).
+
+*Sourced directly from the [provided data dictionary](https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf). Some descriptions shortened for clarity/brevity.*
 
 Potential Predictors:
+
 - tpep_pickup_datetime: The date and time when the meter was engaged.
 
 - tpep_dropoff_datetime: The date and time when the meter was disengaged.
