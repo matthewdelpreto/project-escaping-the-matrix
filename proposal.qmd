@@ -19,7 +19,7 @@ taxi_trips_2025_1 <- read_parquet("data/taxi/yellow_tripdata_2025-01.parquet")
 listings <- read_csv("data/AirBnB/listings.csv")
 ```
 
-## Data set 1
+## Data set 1: NYC Airbnb Listings
 
 ### Data description
 
@@ -100,11 +100,11 @@ And the link to the Inside Airbnb website is: <https://insideairbnb.com/get-the-
 
 \pagebreak
 
-## Data set 2
+## Data set 2: NYC Taxi Rides
 
 ### Data description
 
-The source of the data is the nyc.gov website, obtained online (<https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page>). The NYC government describes the data collection process as the following:
+This dataset describes NYC Yellow Taxi rides taken in January, 2025. The source of the data is the nyc.gov website, obtained online (<https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page>). The NYC government describes the data collection process as the following:
 
 "The data used in the attached datasets were collected and provided to the NYC Taxi and Limousine Commission (TLC) by technology providers authorized under the Taxicab & Livery Passenger Enhancement Programs (TPEP/LPEP). The trip data was not created by the TLC, and TLC makes no representations as to the accuracy of these data."
 
@@ -116,14 +116,14 @@ This dataset includes each ride as a separate observation, including details on 
 
 **Topic and Motivation**
 
-Who doesn't love a classic NYC Yellow Taxi? If we were to choose this project, we would investigate various factors that appear to correlate with the amount of money that people spend on their base fare or the amount that they tip. While obviously some of these factors are directly correlated with trip cost (taxis bill at per minute and per mile rates), things like number of passengers, if a trip is to/from an airport, and payment type may provide other valuable insights.
+Who doesn't love an NYC Yellow Taxi? If we were to choose this project, we would investigate various factors that appear to correlate with the amount of money that people spend on their base fare or the amount that they tip. While obviously some of these factors are directly correlated with trip cost (taxis bill at per-minute and per-mile rates), things like number of passengers, if a trip is to/from an airport, and payment type may provide other valuable insights.
 
 **Potential Audience**
 
 We think that these insights could be useful for taxi drivers as they consider what sort of rides are likely to lead to higher (or lower) fares. There are also potentially policy implications that arise from some of these factors, such as the amount of tolls people pay, that could provide useful insights for people advocating for changes to toll pricing and for policymakers considering the impact that tolls have on taxi drivers. 
 
 ### Variables
-
+Response Variable Plot:
 ```{r}
 #| label: plot-taxi-fares
 
@@ -133,21 +133,20 @@ taxi_trips_2025_1 |>
     fare_amount > 0
   ) |> 
   ggplot(aes(x = fare_amount)) +
-  geom_histogram() +
+  geom_histogram(bins = 50, fill = "steelblue", color = "white") +
   scale_x_continuous(
     breaks = c(0,25,50,75,100,125,150,175,200,225,250)
   ) +
   labs(
-    x = "Fare Amount ($)",
+    x = "Fare Amount (USD)",
     y = "Number of Rides",
     title = "Distribution of Fare Amount",
     subtitle = "for NYC Yellow Taxi rides in Jan 2025"
-  )
+  ) +
+  theme_minimal()
 ```
 
 This example plot of fare amount excludes what we saw as extreme outliers (fares of above $200) or clear mistakes (fares equal to or below \$0).
-
-*Sourced directly from the [provided data dictionary](https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf). Some descriptions shortened for clarity/brevity.*
 
 Potential Predictors:
 
@@ -179,7 +178,7 @@ Potential Predictors:
 
 ### Codebook
 
-*Sourced directly from the [provided data dictionary](https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf). Some descriptions shortened for clarity/brevity.*
+*Sourced directly from the [data dictionary](https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf) provided with the dataset. Some descriptions shortened for clarity/brevity.*
 
 | Variable  | Description               |
 |:----------|:--------------------------|
@@ -208,6 +207,6 @@ Potential Predictors:
 
 ## AI Disclosure
 
-ChatGPT was used to help us refresh on how to turn the price characters into numeric values using parse_number in this line of code:
+ChatGPT was used to help us refresh on how to turn the price characters for Airbnb listings into numeric values using parse_number in this line of code:
 
 listings \<- listings \|\> mutate(price = parse_number(price))
