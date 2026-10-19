@@ -34,17 +34,13 @@ Response: Price
 #| label: filter for more specific and clear dataset
 
 listings_clean <- listings |>
-  filter(price_quote_checkin_date == "2026-06-15", 
-         minimum_nights == 1, 
-         price_quote_total_price == price_quote_price_per_night, 
-         room_type != "Shared room"
-         )
+  filter(neighbourhood_group_cleansed == "Manhattan")
 ```
 
 ```{r}
 #| label: univariate eda
 
-ggplot(listings_clean, aes(x = price_quote_total_price)) + 
+ggplot(listings_clean, aes(x = estimated_revenue_l365d))
   geom_histogram()
 
 ggplot(listings_clean, aes(x = accommodates)) +
@@ -55,9 +51,6 @@ ggplot(listings_clean, aes(x = review_scores_rating)) +
 
 ggplot(listings_clean, aes(x = hosts_time_as_user_years)) +
   geom_histogram()
-
-ggplot(listings_clean, aes(x = neighbourhood_group_cleansed)) +
-  geom_bar()
 
 ggplot(listings_clean, aes(x = room_type)) + 
   geom_bar()
@@ -74,10 +67,7 @@ Before you submit, make sure your code chunks are turned off with `echo: false` 
 #| label: bivariate eda
 
 listings_clean |>
-  filter(price_quote_total_price < 7500,
-         review_scores_rating > 4) |>
-  ggplot(aes(x = review_scores_rating, y = price_quote_total_price, 
-             color = neighbourhood_group_cleansed)) + 
+  ggplot(aes(x = accommodates, y = estimated_revenue_l365d)) + 
   geom_point() +
   geom_smooth(method = "lm", se = FALSE)
 
