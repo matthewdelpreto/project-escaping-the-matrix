@@ -26,9 +26,7 @@ listings <- read_csv("data/AirBnB/listings.csv")
 
 Your written report goes here!
 
-Predictors: Review Score, Accommodates, Superhost, Host Time As Host, Host Listings Count, Room Type
-
-Other Potential Predictors: Minimum Nights, Room Type, Borough, Accomdates, Bedrooms
+Potential Predictors: Minimum Nights, Room Type, Borough, Accomdates, Bedrooms
 
 Response: Price
 
