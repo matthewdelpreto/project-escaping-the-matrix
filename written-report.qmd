@@ -28,37 +28,34 @@ Your written report goes here!
 
 Predictors: Review Score, Accommodates, Superhost, Host Time As Host, Host Listings Count, Room Type
 
+Other Potential Predictors: Minimum Nights, Room Type, Borough, Accomdates, Bedrooms
+
 Response: Price
 
 ```{r}
-#| label: filter for more specific and clear dataset
-
 listings_clean <- listings |>
-  filter(
-    neighbourhood_group_cleansed == "Manhattan",
-    availability_365 > 0
-  )
+  mutate(price = as.numeric(str_remove(price, "\\$")))
 ```
 
 ```{r}
 #| label: univariate eda
 
-ggplot(listings_clean, aes(x = availability_365)) +
+ggplot(listings_clean, aes(x = price)) +
   geom_histogram()
 
-ggplot(listings_clean, aes(x = accommodates)) +
+ggplot(listings_clean, aes(x = minimum_nights)) +
   geom_histogram()
 
-ggplot(listings_clean, aes(x = review_scores_rating)) + 
+ggplot(listings_clean, aes(x = accommodates)) + 
   geom_histogram()
 
-ggplot(listings_clean, aes(x = hosts_time_as_user_years)) +
+ggplot(listings_clean, aes(x = bedrooms)) +
   geom_histogram()
 
 ggplot(listings_clean, aes(x = room_type)) + 
   geom_bar()
 
-ggplot(listings_clean, aes(x = host_is_superhost)) +
+ggplot(listings_clean, aes(x = neighbourhood_group_cleansed)) +
   geom_bar()
 ```
 
