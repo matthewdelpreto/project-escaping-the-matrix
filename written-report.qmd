@@ -46,7 +46,7 @@ As for the data itself, the dataset contains information about listings in New Y
 
 ## Data Analysis
 
-*Potential Predictors: Minimum Nights, Room Type, Borough, Accommodates, Bedrooms*
+*Potential Predictors: Minimum Nights, Room Type, Borough, Accommodates, Bedrooms, Price*
 
 *Response: Upcoming Availability*
 
@@ -58,20 +58,79 @@ listings_clean <- listings |>
 ```{r}
 #| label: univariate eda
 
-ggplot(listings_clean, aes(x = minimum_nights)) +
-  geom_histogram()
+listings_clean |>
+  filter(!is.na(minimum_nights)) |>
+  ggplot(aes(x = minimum_nights)) +
+    geom_histogram(binwidth = 1, fill = "#4472A1", color = "white") +
+    coord_cartesian(xlim = c(1, 32)) +
+    labs(
+      title = "Minimum Nights Required",
+      subtitle = "Distribution of minimum booking requirements",
+      x = "Minimum Nights",
+      y = "Number of Listings"
+    ) +
+    theme_bw()
 
-ggplot(listings_clean, aes(x = room_type)) + 
-  geom_bar()
+listings_clean |>
+  filter(!is.na(room_type)) |>
+  ggplot(aes(x = room_type)) + 
+    geom_bar(fill = "#4472A1", color = "white") +
+    labs(
+      title = "Listings by Room Type",
+      subtitle = "Distribution across accommodation types",
+      x = "Room Type",
+      y = "Number of Listings"
+    ) +
+    theme_bw()
 
-ggplot(listings_clean, aes(x = neighbourhood_group_cleansed)) +
-  geom_bar()
+listings_clean |>
+  filter(!is.na(price)) |>
+  ggplot(aes(x = price)) + 
+  geom_histogram(fill = "#4472A1", color = "white") +
+  labs(
+    title = "Listings by Price",
+    subtitle = "Distribution of booking prices",
+    x = "Price ($)",
+    y = "Number of Listings"
+  ) +
+  theme_bw()
 
-ggplot(listings_clean, aes(x = accommodates)) + 
-  geom_histogram()
+listings_clean |>
+  filter(!is.na(neighbourhood_group_cleansed)) |>
+  ggplot(aes(x = neighbourhood_group_cleansed)) +
+    geom_bar(fill = "#4472A1", color = "white") +
+    labs(
+      title = "Listings by Borough",
+      subtitle = "Geographic distribution of listings",
+      x = "Borough",
+      y = "Number of Listings"
+    ) +
+    theme_bw()
 
-ggplot(listings_clean, aes(x = bedrooms)) +
-  geom_histogram()
+listings_clean |>
+  filter(!is.na(accommodates)) |>
+  ggplot(aes(x = accommodates)) + 
+    geom_bar(fill = "#4472A1", color = "white") +
+    labs(
+      title = "Guest Capacity of Listings",
+      subtitle = "Number of guests each listing accommodates",
+      x = "Maximum Guests",
+      y = "Number of Listings"
+    ) +
+    theme_bw()
+
+
+listings_clean |>
+  filter(!is.na(bedrooms)) |>
+  ggplot(aes(x = factor(bedrooms))) +
+    geom_bar(fill = "#4472A1", color = "white") +
+    labs(
+      title = "Number of Bedrooms per Listing",
+      subtitle = "Most listings have one or two bedrooms",
+      x = "Number of Bedrooms",
+      y = "Number of Listings"
+    ) +
+    theme_bw()
 ```
 
 ```{r}
