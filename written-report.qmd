@@ -24,11 +24,31 @@ library(knitr)
 listings <- read_csv("data/AirBnB/listings.csv")
 ```
 
-Your written report goes here!
+# Introduction
 
-Potential Predictors: Minimum Nights, Room Type, Borough, Accomdates, Bedrooms
+***Research Question:** What characteristics of Airbnb listings are associated with nightly prices in New York City?*
 
-Response: Price
+In this project, we aim to investigate the relationship between certain characteristics of Airbnb listings and their corresponding occupancy rates (as measured through avaliability for the next year). We thought this would be interesting to explore, especially in a large, busy, and expensive city like New York.
+
+From our own travels, we know that there are many different factors that may influence which Airbnbs are desirable and which are not, but we do not understand exactly what correlates with some properties getting booked more often than others. We also wanted to put ourselves in the shoes of Airbnb hosts and better understand what goes into creating a compelling listing and competing with other hosts,.
+
+We foresee our potential audience being Airbnb hosts, travelers, and Airbnb itself. Hosts may use the analysis to better understand how the Airbnb market works in New York City, what characteristics guests may be more interested in and how their listing compares to others in the same area. Travelers may also find the analysis useful for understanding what factors contribute to booking rates and whether a listing is a "rare find" compared to similar options. Airbnb itself may also find the analysis useful for understanding patterns across listings and locations.
+
+# Exploratory Data Analysis
+
+## Data Description
+
+We got the dataset from Inside Airbnb (<https://insideairbnb.com/get-the-data/>), which is an independent project that provides Airbnb data from various cities around the globe. The specific dataset we downloaded contained details about listings from New York City.
+
+This specific dataset was released/updated on June 14, 2026. According to the site, the data is sourced from publicly available information on Airbnb's website. The document's methodology for New York City's data describes searching Airbnb's website for listings and visiting individual listing pages to collect information about each listing.
+
+As for the data itself, the dataset contains information about listings in New York City. There are columns for different observations (both numerical and categorical), including price, property and room type, borough/neighborhood, number of bedrooms and bathrooms, number of guests accommodated, host superhost status, number of reviews, and review scores, etc..
+
+## Data Analysis
+
+*Potential Predictors: Minimum Nights, Room Type, Borough, Accommodates, Bedrooms*
+
+*Response: Upcoming Availability*
 
 ```{r}
 listings_clean <- listings |>
@@ -38,16 +58,7 @@ listings_clean <- listings |>
 ```{r}
 #| label: univariate eda
 
-ggplot(listings_clean, aes(x = price)) +
-  geom_histogram()
-
 ggplot(listings_clean, aes(x = minimum_nights)) +
-  geom_histogram()
-
-ggplot(listings_clean, aes(x = accommodates)) + 
-  geom_histogram()
-
-ggplot(listings_clean, aes(x = bedrooms)) +
   geom_histogram()
 
 ggplot(listings_clean, aes(x = room_type)) + 
@@ -55,11 +66,13 @@ ggplot(listings_clean, aes(x = room_type)) +
 
 ggplot(listings_clean, aes(x = neighbourhood_group_cleansed)) +
   geom_bar()
-```
 
-::: callout-important
-Before you submit, make sure your code chunks are turned off with `echo: false` and there are no warnings or messages with `warning: false` and `message: false` in the YAML.
-:::
+ggplot(listings_clean, aes(x = accommodates)) + 
+  geom_histogram()
+
+ggplot(listings_clean, aes(x = bedrooms)) +
+  geom_histogram()
+```
 
 ```{r}
 #| label: bivariate eda
@@ -70,8 +83,6 @@ listings_clean |>
   geom_smooth(method = "lm", se = FALSE)
 
 ```
-
-Interaction Effect
 
 ```{r}
 #| label: interaction effect
