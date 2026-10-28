@@ -56,7 +56,19 @@ listings_clean <- listings |>
 ```
 
 ```{r}
-#| label: univariate eda
+#| label: univariate-eda
+
+listings_clean |>
+  filter(!is.na(availability_365)) |>
+  ggplot(aes(x = availability_365)) +
+  geom_histogram(fill = "#4472A1", color = "white")
+  labs(
+    title = "Availability of Home Over Next 365 Days",
+    subtitle = "Distribution of availability of home over next 365 days",
+    x = "Days Available",
+    y = "Number of Listings"
+  ) +
+  theme_bw()
 
 listings_clean |>
   filter(!is.na(minimum_nights)) |>
@@ -134,7 +146,94 @@ listings_clean |>
 ```
 
 ```{r}
-#| label: bivariate eda
+#| label: univariate-summary
+
+listings_clean |>
+  filter(!is.na(availability_365)) |>
+  summarize(
+    mean = mean(availability_365),
+    median = median(availability_365),
+    sd = sd(availability_365),
+    iqr = IQR(availability_365),
+    min = min(availability_365),
+    max = max(availability_365)
+  )
+
+listings_clean |>
+  filter(!is.na(minimum_nights)) |>
+  summarize(
+    mean = mean(minimum_nights),
+    median = median(minimum_nights),
+    sd = sd(minimum_nights),
+    iqr = IQR(minimum_nights),
+    min = min(minimum_nights),
+    max = max(minimum_nights)
+  )
+
+listings_clean |>
+  filter(!is.na(price)) |>
+  summarize(
+    mean = mean(price),
+    median = median(price),
+    sd = sd(price),
+    iqr = IQR(price),
+    min = min(price),
+    max = max(price)
+  )
+
+listings_clean |>
+  filter(!is.na(bedrooms)) |>
+  summarize(
+    mean = mean(bedrooms),
+    median = median(bedrooms),
+    sd = sd(bedrooms),
+    iqr = IQR(bedrooms),
+    min = min(bedrooms),
+    max = max(bedrooms)
+  )
+
+listings_clean |>
+  filter(!is.na(accommodates)) |>
+  summarize(
+    mean = mean(accommodates),
+    median = median(accommodates),
+    sd = sd(accommodates),
+    iqr = IQR(accommodates),
+    min = min(accommodates),
+    max = max(accommodates)
+  )
+
+listings_clean |>
+  filter(!is.na(room_type)) |>
+  group_by(room_type) |>
+  summarize(count = n()) |>
+  mutate(prop = count / sum(count))
+
+listings_clean |>
+  filter(!is.na(neighbourhood_group_cleansed)) |>
+  group_by(neighbourhood_group_cleansed) |>
+  summarize(count = n()) |>
+  mutate(prop = count / sum(count))
+```
+
+**EDA Summary Statistics:**
+
+Availability Over Next Year: Availability has a mean of approximately 186 days and a median of 207 days, suggesting that a typical listing is available for a substantial portion of the year. The standard deviation of approximately 139 days indicates considerable variation in availability across listings. Availability ranges from 0 to 365 days, including listings that are never available during the year and listings available year-round.
+
+Price: The mean is \$222.66, compared with a median of \$169.75. The large maximum of \$999.69 and the relatively large SD of \$177.02 suggest a right-skewed distribution, with some expensive listings pulling the mean upward. The IQR of \$191.39 also indicates substantial variability in prices.
+
+Minimum Nights: The mean is 26.89 nights, while the median is 30 nights. The maximum is 1,124 nights, suggesting potentially extreme values or unusual listing policies. The SD of 27.48 indicates considerable variability, although the IQR of 0 suggests that the middle 50% of listings have the same minimum-night requirement.
+
+Bedrooms: The mean is 2.86 bedrooms, while the median is 2. The maximum is 16 bedrooms, which could indicate unusually large properties or potential outliers. The mean exceeding the median suggests possible right skew, which the barplot (acting as a histogram) confirms.
+
+Accommodates: The mean is 1.57 guests, compared with a median of 1. The maximum is 19 guests, suggesting some listings have much greater capacity than typical listings. The SD of 0.92 and IQR of 1 indicate that most listings accommodate relatively few guests.
+
+Room Type: Entire homes/apartments make up approximately 55.5% of listings, making them the most common room type. Private rooms account for approximately 42.0%, so these two categories overwhelmingly dominate the dataset. Hotel rooms and shared rooms are relatively uncommon, together accounting for only about 2.4% of listings. This suggests that comparisons between room types may be driven primarily by entire homes/apartments and private rooms. The smaller categories may have less data available for reliable comparisons.
+
+Borough: Manhattan contains the largest proportion of listings, at approximately 45.3%, followed by Brooklyn at 34.9%. Together, Manhattan and Brooklyn account for approximately 80.2% of the listings. Queens represents about 15.5%, while the Bronx and Staten Island have much smaller shares. The dataset is therefore geographically concentrated in Manhattan and Brooklyn. This is important when interpreting overall prices or other listing characteristics, because the results may disproportionately reflect these two boroughs.
+
+```{r}
+#| label: bivariate-eda
 
 listings_clean |>
   ggplot(aes(x = accommodates, y = availability_365)) + 
