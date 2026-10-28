@@ -61,7 +61,7 @@ listings_clean <- listings |>
 listings_clean |>
   filter(!is.na(availability_365)) |>
   ggplot(aes(x = availability_365)) +
-  geom_histogram(fill = "#4472A1", color = "white")
+  geom_histogram(fill = "#4472A1", color = "white") +
   labs(
     title = "Availability of Home Over Next 365 Days",
     subtitle = "Distribution of availability of home over next 365 days",
@@ -74,7 +74,7 @@ listings_clean |>
   filter(!is.na(minimum_nights)) |>
   ggplot(aes(x = minimum_nights)) +
     geom_histogram(binwidth = 1, fill = "#4472A1", color = "white") +
-    coord_cartesian(xlim = c(1, 32)) +
+    coord_cartesian(xlim = c(0, 32)) +
     labs(
       title = "Minimum Nights Required",
       subtitle = "Distribution of minimum booking requirements",
@@ -144,6 +144,22 @@ listings_clean |>
     ) +
     theme_bw()
 ```
+
+**Visualizations Summary Statistics:**
+
+Availability Over Next Year: Availability varies considerably across listings. A substantial group has zero available days, while another large group has availability for most of the year. Listings with intermediate availability are distributed across the range, suggesting differences in booking activity, host availability settings, or rental strategies. The distribution may be influenced by both actual reservations and hosts who block dates on their calendars.
+
+Price: Listing prices are strongly right-skewed, with most listings concentrated at lower price points and fewer listings at higher prices. The highest frequency appears around \$50–\$100, and listing counts generally decline as prices increase. A small number of listings approach \$1,000, indicating a long upper tail that may reflect luxury accommodations or potential outliers.
+
+Minimum Nights: The distribution shows a striking concentration of listings requiring a 30-night minimum stay, while many other listings require only one to three nights. This suggests that the dataset includes both short-term rentals and properties intended for longer stays. The large spike at 30 nights may reflect monthly rental arrangements or platform-specific booking policies and warrants further investigation.
+
+Bedrooms: Most listings have one bedroom, followed by two bedrooms. The number of listings decreases substantially as bedroom count increases, creating a right-skewed distribution. Listings with five or more bedrooms are relatively uncommon, suggesting that the market primarily consists of smaller accommodations.
+
+Accommodates: Most listings accommodate two guests, with one- and four-guest capacities also appearing frequently. The distribution becomes much less common at higher capacities, although a small number of listings accommodate larger groups. This suggests that the market primarily serves individuals, couples, and small groups.
+
+Room Type: Entire homes or apartments are the most common listing type, followed by private rooms. Hotel rooms and shared rooms represent only a small proportion of the market. This suggests that travelers can find both independent accommodations and private rooms within shared properties, while alternative accommodation types are comparatively uncommon.
+
+Borough: Manhattan has the most listings, followed by Brooklyn, Queens, the Bronx, and Staten Island. Manhattan and Brooklyn account for the largest share of listings, indicating that Airbnb accommodations are concentrated in these two boroughs. Staten Island and the Bronx have considerably fewer listings, suggesting a less extensive presence in those areas.
 
 ```{r}
 #| label: univariate-summary
