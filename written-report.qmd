@@ -16,6 +16,7 @@ editor: visual
 library(tidyverse)
 library(tidymodels)
 library(knitr)
+library(GGally)
 ```
 
 ```{r}
@@ -45,6 +46,8 @@ This specific dataset was released/updated on June 14, 2026. According to the si
 As for the data itself, the dataset contains information about listings in New York City. There are columns for different observations (both numerical and categorical), including price, property and room type, borough/neighborhood, number of bedrooms and bathrooms, number of guests accommodated, host superhost status, number of reviews, and review scores, etc..
 
 ## Data Analysis
+
+### Univariate
 
 *Potential Predictors: Minimum Nights, Room Type, Borough, Accommodates, Bedrooms, Price*
 
@@ -149,7 +152,7 @@ listings_clean |>
 
 Availability Over Next Year: Availability varies considerably across listings. A substantial group has zero available days, while another large group has availability for most of the year. Listings with intermediate availability are distributed across the range, suggesting differences in booking activity, host availability settings, or rental strategies. The distribution may be influenced by both actual reservations and hosts who block dates on their calendars.
 
-Price: Listing prices are strongly right-skewed, with most listings concentrated at lower price points and fewer listings at higher prices. The highest frequency appears around \$50–\$100, and listing counts generally decline as prices increase. A small number of listings approach \$1,000, indicating a long upper tail that may reflect luxury accommodations or potential outliers.
+Price: Listing prices are strongly right-skewed, with most listings concentrated at lower price points and fewer listings at higher prices. The highest frequency appears around \$50–\$100, and listing counts generally decline as prices increase. A small number of listings approach \$1,000, indicating a long upper tail that may reflect luxury accommodations or potential outliers. *Note – in this dataset, price is for the next available check-in date, which varies across listings. Thus, we likely will not include this in further portions of our analysis.*
 
 Minimum Nights: The distribution shows a striking concentration of listings requiring a 30-night minimum stay, while many other listings require only one to three nights. This suggests that the dataset includes both short-term rentals and properties intended for longer stays. The large spike at 30 nights may reflect monthly rental arrangements or platform-specific booking policies and warrants further investigation.
 
@@ -248,15 +251,26 @@ Room Type: Entire homes/apartments make up approximately 55.5% of listings, maki
 
 Borough: Manhattan contains the largest proportion of listings, at approximately 45.3%, followed by Brooklyn at 34.9%. Together, Manhattan and Brooklyn account for approximately 80.2% of the listings. Queens represents about 15.5%, while the Bronx and Staten Island have much smaller shares. The dataset is therefore geographically concentrated in Manhattan and Brooklyn. This is important when interpreting overall prices or other listing characteristics, because the results may disproportionately reflect these two boroughs.
 
+### Bivariate
+
 ```{r}
 #| label: bivariate-eda
+
+set.seed(08032007)
 
 listings_clean |>
   ggplot(aes(x = accommodates, y = availability_365)) + 
   geom_point() +
   geom_smooth(method = "lm", se = FALSE)
 
+listings_clean |>
+  select(availability_365, minimum_nights, bedrooms, accommodates, price) |> 
+  slice_sample(n = 2500) |> 
+  ggpairs()
+
 ```
+
+### Interaction
 
 ```{r}
 #| label: interaction effect
