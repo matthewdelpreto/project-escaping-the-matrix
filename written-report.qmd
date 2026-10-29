@@ -272,17 +272,42 @@ listings_clean |>
 
 ### Interaction
 
+Given that our analysis above focuses on only one categorical variable (room_type), we will use that as our third variable for this section.
+
+First, we look back at the relationship between Accommodates and Availability Over Next Year with the added information from Room Type.
+
 ```{r}
-#| label: interaction effect
-
+#| label: interaction 1
 listings_clean |>
-  ggplot(aes(x = accommodates, y = availability_365, color = host_is_superhost)) + 
+  ggplot(aes(x = accommodates, y = availability_365, color = room_type)) + 
   geom_point() +
-  geom_smooth(method = "lm", se = FALSE)
-
-listings_clean |>
-  ggplot(aes(x = accommodates, y = review_scores_rating, color = room_type)) + 
-  geom_point() +
-  geom_smooth(method = "lm", se = FALSE)
-
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Accomodates vs. Availability & Room Type",
+    x = "Number of People Accomodated",
+    y = "Number of Days Available Over Next Year",
+    color = "Room Type"
+  ) +
+  theme_bw()
 ```
+
+This initial analysis seems to demonstrate that the relationship between Accommodates and Availability is similar for both whole homes and private rooms, with a slight positive trend. Meanwhile, hotel rooms have a much weaker positive relationship and shared rooms have a strong negative relationship.
+
+Next, we look at
+
+```{r}
+#| label: interaction 2
+listings_clean |>
+  ggplot(aes(x = price, y = availability_365, color = room_type)) + 
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+      title = "Price vs. Availability & Room Type",
+      x = "Price ($)",
+      y = "Number of Days Available Over Next Year",
+      color = "Room Type"
+  ) +
+  theme_bw()
+```
+
+## AI Disclosure
