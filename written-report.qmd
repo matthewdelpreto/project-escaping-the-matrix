@@ -416,6 +416,8 @@ Nightly Price by Room Type: Nightly prices vary substantially across room types.
 
 Guest Capacity vs. Nightly Price: The scatterplot shows a positive relationship between guest capacity and nightly price, with the fitted regression line increasing as the number of guests rises. This suggests that listings accommodating larger groups generally tend to be more expensive. However, considerable variation exists at each guest capacity, with some smaller listings priced relatively high and some larger listings priced relatively low. This indicates that guest capacity may be associated with price.
 
+
+Availability by Minimum Stay Requirement 
 ```{r}
 #| label: bivariate-eda-1
 
@@ -441,6 +443,7 @@ listings_clean |>
   kable()
 ```
 
+Availability by Room Type
 ```{r}
 #| label: bivariate-eda-2
 
@@ -456,6 +459,8 @@ listings_clean |>
   ) |>
   kable()
 ```
+
+Guest Capacity vs. Availability
 ```{r}
 #| label: bivariate-eda-3
 
@@ -473,6 +478,7 @@ listings_clean |>
   kable(digits = 2)
 ```
 
+Nightly Price by Borough
 ```{r}
 #| label: bivariate-eda-4
 
@@ -488,6 +494,9 @@ listings_clean |>
   ) |>
   kable()
 ```
+
+Nightly Price by Room Type
+
 ```{r}
 #| label: bivariate-eda-5
 
@@ -503,6 +512,8 @@ listings_clean |>
   ) |>
   kable()
 ```
+
+Guest Capacity vs. Nightly Price
 ```{r}
 #| label: bivariate-eda-6
 
