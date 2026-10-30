@@ -120,10 +120,12 @@ Who doesn't love an NYC Yellow Taxi? If we were to choose this project, we would
 
 **Potential Audience**
 
-We think that these insights could be useful for taxi drivers as they consider what sort of rides are likely to lead to higher (or lower) fares. There are also potentially policy implications that arise from some of these factors, such as the amount of tolls people pay, that could provide useful insights for people advocating for changes to toll pricing and for policymakers considering the impact that tolls have on taxi drivers. 
+We think that these insights could be useful for taxi drivers as they consider what sort of rides are likely to lead to higher (or lower) fares. There are also potentially policy implications that arise from some of these factors, such as the amount of tolls people pay, that could provide useful insights for people advocating for changes to toll pricing and for policymakers considering the impact that tolls have on taxi drivers.
 
 ### Variables
+
 Response Variable Plot:
+
 ```{r}
 #| label: plot-taxi-fares
 
@@ -146,7 +148,7 @@ taxi_trips_2025_1 |>
   theme_minimal()
 ```
 
-This example plot of fare amount excludes what we saw as extreme outliers (fares of above $200) or clear mistakes (fares equal to or below \$0).
+This example plot of fare amount excludes what we saw as extreme outliers (fares of above \$200) or clear mistakes (fares equal to or below \$0).
 
 Potential Predictors:
 
@@ -180,8 +182,8 @@ Potential Predictors:
 
 *Sourced directly from the [data dictionary](https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf) provided with the dataset. Some descriptions shortened for clarity/brevity.*
 
-| Variable  | Description               |
-|:----------|:--------------------------|
+| Variable | Description |
+|:---|:---|
 | VendorID | A code indicating the TPEP provider that provided the record. |
 | tpep_pickup_datetime | The date and time when the meter was engaged. |
 | tpep_dropoff_datetime | The date and time when the meter was disengaged. |

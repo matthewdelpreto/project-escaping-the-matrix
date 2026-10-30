@@ -49,7 +49,7 @@ As for the data itself, the dataset contains information about listings in New Y
 
 *Potential Predictors: Minimum Nights, Room Type, Borough, Accommodates, Bedrooms, Price*
 
-*Response: Upcoming Availability*
+*Potential Response: Upcoming Availability, Price*
 
 ### Univariate
 
@@ -299,6 +299,251 @@ Borough: Manhattan contains the largest proportion of listings, at approximately
 ### Bivariate
 
 ```{r}
+listings_clean |>
+  filter(!is.na(minimum_nights), !is.na(availability_365)) |>
+  mutate(
+    minimum_nights_group = case_when(
+      minimum_nights <= 3 ~ "1–3",
+      minimum_nights <= 7 ~ "4–7",
+      minimum_nights < 30 ~ "8–29",
+      minimum_nights == 30 ~ "30",
+      TRUE ~ "31+"
+    ),
+    minimum_nights_group = factor(
+      minimum_nights_group,
+      levels = c("1–3", "4–7", "8–29", "30", "31+")
+    )
+  ) |>
+  ggplot(aes(x = minimum_nights_group, y = availability_365)) +
+  geom_boxplot(fill = "#4472A1") +
+  labs(
+    title = "Availability by Minimum Stay Requirement",
+    x = "Minimum Nights Required",
+    y = "Days Available Over Next Year"
+  ) +
+  theme_bw()
+```
+
+```{r}
+listings_clean |>
+  ggplot(aes(x = room_type, y = availability_365)) +
+  geom_boxplot(fill = "#4472A1") +
+  labs(
+    title = "Availability by Room Type",
+    x = "Room Type",
+    y = "Days Available Over Next Year"
+  ) +
+  theme_bw()
+```
+
+```{r}
+listings_clean |>
+  ggplot(aes(x = accommodates, y = availability_365)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  labs(
+    title = "Guest Capacity vs. Availability",
+    x = "Number of Guests Accommodated",
+    y = "Days Available Over Next Year"
+  ) +
+  theme_bw()
+```
+
+```{r}
+listings_clean |>
+  ggplot(aes(x = accommodates, y = availability_365)) +
+  geom_jitter() +
+  geom_smooth(method = "lm") +
+  labs(
+    title = "Guest Capacity vs. Availability",
+    x = "Number of Guests Accommodated",
+    y = "Days Available Over Next Year"
+  ) +
+  theme_bw()
+```
+
+```{r}
+listings_clean |>
+  filter(!is.na(price)) |>
+  ggplot(aes(x = neighbourhood_group_cleansed, y = price)) +
+  geom_boxplot(fill = "#4472A1") +
+  labs(
+    title = "Nightly Price by Borough",
+    x = "Borough",
+    y = "Nightly Price ($)"
+  ) +
+  theme_bw()
+```
+
+```{r}
+listings_clean |>
+  filter(!is.na(price)) |>
+  ggplot(aes(x = room_type, y = price)) +
+  geom_boxplot(fill = "#4472A1") +
+  labs(
+    title = "Nightly Price by Room Type",
+    x = "Room Type",
+    y = "Nightly Price ($)"
+  ) +
+  theme_bw()
+```
+
+```{r}
+listings_clean |>
+  filter(!is.na(price), !is.na(accommodates)) |>
+  ggplot(aes(x = accommodates, y = price)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  labs(
+    title = "Guest Capacity vs. Nightly Price",
+    x = "Number of Guests Accommodated",
+    y = "Nightly Price ($)"
+  ) +
+  theme_bw()
+```
+
+**Visualizations Summary Statistics:**
+
+Availability by Minimum Stay Requirement: When looking at the visualization, it shows that availability varies across/by minimum stay requirements, with listings requiring 8–29 nights having the highest median availability at approximately 300 days. Listings requiring 4-7 nights have the lowest median availability at around 160 days, while surprisingly, listings requiring exactly 30 nights spike with the median of approx 195 days. The 5 categories show substantial variation, with distributions overlapping considerably. This suggests that minimum stay requirements may be associated with availability, although there is no clear linear pattern as minimum stay requirements increase.
+
+Availability by Room Type: When looking at the visualization, availability varies across different room types, with hotel rooms and shared rooms having the highest median availability at approximately 315 and 310 days, respectively. Entire homes/apartments have a median availability of around 210 days, while private rooms have the lowest at around 180 days. Entire homes/apartments and private rooms also show a much wider range of availability, while hotel rooms tend to have higher availability overall, with a few exceptions. 
+
+Guest Capacity vs. Availability: The scatterplot shows a weak positive relationship between the number of guests a listing accommodates and its availability over the next year. The fitted regression line slopes upward, suggesting that listings that support more guests tend to have slightly higher availability. However, availability varies considerably at nearly every guest capacity, and there is no clear trend amounst the scatterplot. This variation may suggest that guest capacity alone is not a strong predictor of availability.
+
+Nightly Price by Borough: Nightly prices differ considerably across New York City's boroughs, with Manhattan having the highest median price at approximately $230, followed by Brooklyn at around $150. The Bronx, Queens, and Staten Island have lower median prices, generally ranging from approximately $100 to $120. Manhattan also shows the greatest variability in prices, with a wider IQR than the other boroughs. All boroughs contain relatively expensive outliers. This suggests that, while location is generally associated with price, considerable variation still exists within each borough.
+
+Nightly Price by Room Type: Nightly prices vary substantially across room types. Hotel rooms have the highest median price at approximately $400, followed by entire homes/apartments at around $215. Private rooms have a lower median price of approximately $100, while shared rooms have the lowest median at around $50. Hotel rooms and entire homes/apartments also exhibit relatively wide price distributions, suggesting greater variation in pricing. This visualization shows that room type may be an important characteristic associated with nightly price, with more private accommodations generally drawing higher prices.
+
+Guest Capacity vs. Nightly Price: The scatterplot shows a positive relationship between guest capacity and nightly price, with the fitted regression line increasing as the number of guests rises. This suggests that listings accommodating larger groups generally tend to be more expensive. However, considerable variation exists at each guest capacity, with some smaller listings priced relatively high and some larger listings priced relatively low. This indicates that guest capacity may be associated with price.
+
+```{r}
+#| label: bivariate-eda-1
+
+listings_clean |>
+  filter(!is.na(minimum_nights), !is.na(availability_365)) |>
+  mutate(
+    minimum_nights_group = case_when(
+      minimum_nights <= 3 ~ "1–3",
+      minimum_nights <= 7 ~ "4–7",
+      minimum_nights < 30 ~ "8–29",
+      minimum_nights == 30 ~ "30",
+      TRUE ~ "31+"
+    )
+  ) |>
+  group_by(minimum_nights_group) |>
+  summarize(
+    count = n(),
+    mean = mean(availability_365),
+    median = median(availability_365),
+    sd = sd(availability_365),
+    iqr = IQR(availability_365)
+  ) |>
+  kable()
+```
+
+```{r}
+#| label: bivariate-eda-2
+
+listings_clean |>
+  filter(!is.na(room_type), !is.na(availability_365)) |>
+  group_by(room_type) |>
+  summarize(
+    count = n(),
+    mean = mean(availability_365),
+    median = median(availability_365),
+    sd = sd(availability_365),
+    iqr = IQR(availability_365)
+  ) |>
+  kable()
+```
+```{r}
+#| label: bivariate-eda-3
+
+
+listings_clean |>
+  filter(!is.na(accommodates), !is.na(availability_365)) |>
+  group_by(accommodates) |>
+  summarize(
+    count = n(),
+    mean = mean(availability_365),
+    median = median(availability_365),
+    sd = sd(availability_365),
+    iqr = IQR(availability_365)
+  ) |>
+  kable(digits = 2)
+```
+
+```{r}
+#| label: bivariate-eda-4
+
+listings_clean |>
+  filter(!is.na(neighbourhood_group_cleansed), !is.na(price)) |>
+  group_by(neighbourhood_group_cleansed) |>
+  summarize(
+    count = n(),
+    mean = mean(price),
+    median = median(price),
+    sd = sd(price),
+    iqr = IQR(price)
+  ) |>
+  kable()
+```
+```{r}
+#| label: bivariate-eda-5
+
+listings_clean |>
+  filter(!is.na(room_type), !is.na(price)) |>
+  group_by(room_type) |>
+  summarize(
+    count = n(),
+    mean = mean(price),
+    median = median(price),
+    sd = sd(price),
+    iqr = IQR(price)
+  ) |>
+  kable()
+```
+```{r}
+#| label: bivariate-eda-6
+
+listings_clean |>
+  filter(!is.na(accommodates), !is.na(price)) |>
+  group_by(accommodates) |>
+  summarize(
+    count = n(),
+    mean = mean(price),
+    median = median(price),
+    sd = sd(price),
+    iqr = IQR(price)
+  ) |>
+  kable(digits = 2)
+
+```
+
+**EDA Summary Statistics:**
+
+Availability by Minimum Stay Requirement: Listings requiring 8–29 nights have the highest mean availability at approximately 230 days, while those requiring 4–7 nights have the lowest at 175 days. Listings requiring exactly 30 nights make up the majority of the dataset (23,802 listings), with a mean availability of 180 days. Overall, availability varies across minimum stay requirements, although there is no clear increasing or decreasing pattern.
+
+Availability by Room Type: Hotel rooms have the highest mean availability at approximately 269 days, followed by shared rooms at 248 days. Entire homes/apartments and private rooms have lower means of 186 and 181 days, respectively. Private rooms also have the largest IQR of 306 days, suggesting greater variation in availability.
+
+Guest Capacity vs. Availability: Mean availability generally increases with guest capacity, from approximately 176 days for one guest to 296 days for sixteen guests. However, the relatively large standard deviations suggest that availability still varies considerably within each guest capacity.
+
+Nightly Price by Borough: Manhattan has the highest mean nightly price at approximately $283, followed by Brooklyn at $194. The Bronx and Staten Island have the lowest means at around $131 and $134, respectively. Manhattan also has the largest IQR of $233, suggesting greater variation in prices.
+
+Nightly Price by Room Type: Hotel rooms have the highest mean nightly price at approximately $445, followed by entire homes/apartments at $270. Private rooms and shared rooms have lower means of $157 and $125, respectively. Hotel rooms also have the largest IQR of $313, suggesting greater price variation.
+
+Guest Capacity vs. Nightly Price: Mean nightly price generally increases with guest capacity, from approximately $93 for one guest to $446 for eight guests. The standard deviation and IQR also tend to increase, suggesting that larger accommodations have greater variation in nightly prices.
+
+
+
+
+
+
+
+
+
+
+```{r}
 #| label: bivariate-eda
 
 set.seed(08032007)
@@ -358,3 +603,5 @@ listings_clean |>
 Here, we see that more expensive whole homes are, on average, more available as price increases. Meanwhile, more expensive shared rooms appear to be less available, and hotel rooms and private rooms show essentially no difference in availability based on price.
 
 ## AI Disclosure
+
+Used Chatgpt to help correct mistakes and syntax error in code. Also used chatgpt to refresh on how to write certain lines of code (parameters for geom_smooth, geom_point, etc). Used chat to help analyze or clarify patterns in EDA and visualization when graphs or tables were not super clear.
