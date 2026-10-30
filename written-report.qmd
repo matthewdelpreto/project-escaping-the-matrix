@@ -176,7 +176,8 @@ listings_clean |>
     iqr = IQR(availability_365),
     min = min(availability_365),
     max = max(availability_365)
-  )
+  ) |> 
+  kable()
 
 listings_clean |>
   filter(!is.na(minimum_nights)) |>
@@ -187,7 +188,8 @@ listings_clean |>
     iqr = IQR(minimum_nights),
     min = min(minimum_nights),
     max = max(minimum_nights)
-  )
+  ) |> 
+  kable()
 
 listings_clean |>
   filter(!is.na(price)) |>
@@ -198,7 +200,8 @@ listings_clean |>
     iqr = IQR(price),
     min = min(price),
     max = max(price)
-  )
+  ) |> 
+  kable()
 
 listings_clean |>
   filter(!is.na(bedrooms)) |>
@@ -209,7 +212,8 @@ listings_clean |>
     iqr = IQR(bedrooms),
     min = min(bedrooms),
     max = max(bedrooms)
-  )
+  ) |> 
+  kable()
 
 listings_clean |>
   filter(!is.na(accommodates)) |>
@@ -220,19 +224,22 @@ listings_clean |>
     iqr = IQR(accommodates),
     min = min(accommodates),
     max = max(accommodates)
-  )
+  ) |> 
+  kable()
 
 listings_clean |>
   filter(!is.na(room_type)) |>
   group_by(room_type) |>
   summarize(count = n()) |>
-  mutate(prop = count / sum(count))
+  mutate(prop = count / sum(count)) |> 
+  kable()
 
 listings_clean |>
   filter(!is.na(neighbourhood_group_cleansed)) |>
   group_by(neighbourhood_group_cleansed) |>
   summarize(count = n()) |>
-  mutate(prop = count / sum(count))
+  mutate(prop = count / sum(count)) |> 
+  kable()
 ```
 
 **EDA Summary Statistics:**
@@ -272,7 +279,7 @@ listings_clean |>
 
 ### Interaction
 
-Given that our analysis above focuses on only one categorical variable (room_type), we will use that as our third variable for this section.
+Given that our analysis above focuses on only one categorical variable (room_type), we will use that as the categorical variable for this section.
 
 First, we look back at the relationship between Accommodates and Availability Over Next Year with the added information from Room Type.
 
@@ -293,13 +300,13 @@ listings_clean |>
 
 This initial analysis seems to demonstrate that the relationship between Accommodates and Availability is similar for both whole homes and private rooms, with a slight positive trend. Meanwhile, hotel rooms have a much weaker positive relationship and shared rooms have a strong negative relationship.
 
-Next, we look at
+Finally, we look at the relationship between Price and Availability.
 
 ```{r}
 #| label: interaction 2
 listings_clean |>
   ggplot(aes(x = price, y = availability_365, color = room_type)) + 
-  geom_point() +
+  geom_point(size = .5, alpha = .3) +
   geom_smooth(method = "lm", se = FALSE) +
   labs(
       title = "Price vs. Availability & Room Type",
@@ -309,5 +316,7 @@ listings_clean |>
   ) +
   theme_bw()
 ```
+
+Here, we see that more expensive whole homes are, on average, more available as price increases. Meanwhile, more expensive shared rooms appear to be less available, and hotel rooms and private rooms show essentially no difference in availability based on price.
 
 ## AI Disclosure
