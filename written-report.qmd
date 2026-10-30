@@ -1,7 +1,7 @@
 ---
 title: "AirBnB"
 author: "Escaping the Matrix: Alex Chu, Eli Coustan, Matthew Del Preto"
-date: "October 29, 2026"
+date: "10/29/2026"
 format: pdf
 execute: 
   warning: false
@@ -27,7 +27,7 @@ listings <- read_csv("data/AirBnB/listings.csv")
 
 # Introduction
 
-***Research Question:** What characteristics of Airbnb listings are associated with nightly prices in New York City?*
+***Research Question:** What characteristics of Airbnb listings are associated with higher occupancy rates in New York City?*
 
 In this project, we aim to investigate the relationship between certain characteristics of Airbnb listings and their corresponding occupancy rates (as measured through availability for the next year). We thought this would be interesting to explore, especially in a large, busy, and expensive city like New York.
 
@@ -156,9 +156,9 @@ Price: Listing prices are strongly right-skewed, with most listings concentrated
 
 Minimum Nights: The distribution shows a striking concentration of listings requiring a 30-night minimum stay, while many other listings require only one to three nights. This suggests that the dataset includes both short-term rentals and properties intended for longer stays. The large spike at 30 nights may reflect monthly rental arrangements or platform-specific booking policies and warrants further investigation.
 
-Bedrooms: Most listings have one bedroom, followed by two bedrooms. The number of listings decreases substantially as bedroom count increases, creating a right-skewed distribution. Listings with five or more bedrooms are relatively uncommon, suggesting that the market primarily consists of smaller accommodations.
+Bedrooms: The most listings have one bedroom, followed by two bedrooms. The number of listings decreases substantially as bedroom count increases, creating a right-skewed distribution. Listings with five or more bedrooms are relatively uncommon, suggesting that the market primarily consists of smaller accommodations.
 
-Accommodates: Most listings accommodate two guests, with one- and four-guest capacities also appearing frequently. The distribution becomes much less common at higher capacities, although a small number of listings accommodate larger groups. This suggests that the market primarily serves individuals, couples, and small groups.
+Accommodates: The most listings accommodate two guests, with one- and four-guest capacities also appearing frequently. The distribution becomes much less common at higher capacities, although a small number of listings accommodate larger groups. This suggests that the market primarily serves individuals, couples, and small groups.
 
 Room Type: Entire homes or apartments are the most common listing type, followed by private rooms. Hotel rooms and shared rooms represent only a small proportion of the market. This suggests that travelers can find both independent accommodations and private rooms within shared properties, while alternative accommodation types are comparatively uncommon.
 
@@ -351,19 +351,6 @@ listings_clean |>
 
 ```{r}
 listings_clean |>
-  ggplot(aes(x = accommodates, y = availability_365)) +
-  geom_jitter() +
-  geom_smooth(method = "lm") +
-  labs(
-    title = "Guest Capacity vs. Availability",
-    x = "Number of Guests Accommodated",
-    y = "Days Available Over Next Year"
-  ) +
-  theme_bw()
-```
-
-```{r}
-listings_clean |>
   filter(!is.na(price)) |>
   ggplot(aes(x = neighbourhood_group_cleansed, y = price)) +
   geom_boxplot(fill = "#4472A1") +
@@ -406,18 +393,18 @@ listings_clean |>
 
 Availability by Minimum Stay Requirement: When looking at the visualization, it shows that availability varies across/by minimum stay requirements, with listings requiring 8–29 nights having the highest median availability at approximately 300 days. Listings requiring 4-7 nights have the lowest median availability at around 160 days, while surprisingly, listings requiring exactly 30 nights spike with the median of approx 195 days. The 5 categories show variation, with distributions overlapping considerably. This suggests that minimum stay requirements may be associated with availability, although there is no clear linear pattern.
 
-Availability by Room Type: When looking at the visualization, availability varies across different room types, with hotel rooms and shared rooms having the highest median availability at approximately 315 and 310 days, respectively. Homes/apartments have a median availability of around 210 days, while private rooms have the lowest at around 180 days. Homes/apartments and private rooms also show a much wider range of availability, while hotel rooms tend to have higher availability overall, with a few exceptions. 
+Availability by Room Type: When looking at the visualization, availability varies across different room types, with hotel rooms and shared rooms having the highest median availability at approximately 315 and 310 days, respectively. Homes/apartments have a median availability of around 210 days, while private rooms have the lowest at around 180 days. Homes/apartments and private rooms also show a much wider range of availability, while hotel rooms tend to have higher availability overall, with a few exceptions.
 
 Guest Capacity vs. Availability: The scatterplot shows a weak positive relationship between the number of guests a listing accommodates and its availability over the next year. The fitted line slopes upward, suggesting that listings that support more guests tend to have slightly higher availability. However, availability varies considerably at nearly every guest capacity, and there is no clear trend amounst the scatterplot. This variation may suggest that guest capacity alone is not a strong predictor of availability.
 
-Nightly Price by Borough: Nightly prices differ considerably across New York City's boroughs, with Manhattan having the highest median price at approximately $230, followed by Brooklyn at around $150. The Bronx, Queens, and Staten Island have lower median prices, generally ranging from approximately $100 to $120. Manhattan also shows the greatest variability in prices, with a wider IQR than the other boroughs. All boroughs contain relatively expensive outliers. This suggests that, while location is generally associated with price, considerable variation still exists within each borough.
+Nightly Price by Borough: Nightly prices differ considerably across New York City's boroughs, with Manhattan having the highest median price at approximately \$230, followed by Brooklyn at around \$150. The Bronx, Queens, and Staten Island have lower median prices, generally ranging from approximately \$100 to \$120. Manhattan also shows the greatest variability in prices, with a wider IQR than the other boroughs. All boroughs contain relatively expensive outliers. This suggests that, while location is generally associated with price, considerable variation still exists within each borough.
 
-Nightly Price by Room Type: Nightly prices vary substantially across room types. Hotel rooms have the highest median price at approximately $400, followed by entire homes/apartments at around $215. Private rooms have a lower median price of approximately $100, while shared rooms have the lowest median at around $50. Hotel rooms and entire homes/apartments also show relatively wide price distributions, suggesting greater variation in pricing. This visualization shows that room type may be an important characteristic associated with nightly price, with more private accommodations generally drawing higher prices.
+Nightly Price by Room Type: Nightly prices vary substantially across room types. Hotel rooms have the highest median price at approximately \$400, followed by entire homes/apartments at around \$215. Private rooms have a lower median price of approximately \$100, while shared rooms have the lowest median at around \$50. Hotel rooms and entire homes/apartments also show relatively wide price distributions, suggesting greater variation in pricing. This visualization shows that room type may be an important characteristic associated with nightly price, with more private accommodations generally drawing higher prices.
 
 Guest Capacity vs. Nightly Price: The scatterplot shows a positive relationship between guest capacity and nightly price, with the fitted regression line increasing as the number of guests rises. This suggests that listings accommodating larger groups generally tend to be more expensive. However, considerable variation exists at each guest capacity, with some smaller listings priced relatively high and some larger listings priced relatively low. This indicates that guest capacity may be associated with price.
 
+Availability by Minimum Stay Requirement
 
-Availability by Minimum Stay Requirement 
 ```{r}
 #| label: bivariate-eda-1
 
@@ -444,6 +431,7 @@ listings_clean |>
 ```
 
 Availability by Room Type
+
 ```{r}
 #| label: bivariate-eda-2
 
@@ -461,6 +449,7 @@ listings_clean |>
 ```
 
 Guest Capacity vs. Availability
+
 ```{r}
 #| label: bivariate-eda-3
 
@@ -479,6 +468,7 @@ listings_clean |>
 ```
 
 Nightly Price by Borough
+
 ```{r}
 #| label: bivariate-eda-4
 
@@ -514,6 +504,7 @@ listings_clean |>
 ```
 
 Guest Capacity vs. Nightly Price
+
 ```{r}
 #| label: bivariate-eda-6
 
@@ -539,18 +530,17 @@ Availability by Room Type: Hotel rooms have the highest mean availability at app
 
 Guest Capacity vs. Availability: Mean availability generally increases with guest capacity, from approximately 176 days for one guest to 296 days for sixteen guests. However, the relatively large standard deviations suggest that availability still varies considerably within each guest capacity.
 
-Nightly Price by Borough: Manhattan has the highest mean nightly price at approximately $283, followed by Brooklyn at $194. The Bronx and Staten Island have the lowest means at around $131 and $134, respectively. Manhattan also has the largest IQR of $233, suggesting greater variation in prices.
+Nightly Price by Borough: Manhattan has the highest mean nightly price at approximately \$283, followed by Brooklyn at \$194. The Bronx and Staten Island have the lowest means at around \$131 and \$134, respectively. Manhattan also has the largest IQR of \$233, suggesting greater variation in prices.
 
-Nightly Price by Room Type: Hotel rooms have the highest mean nightly price at approximately $445, followed by entire homes/apartments at $270. Private rooms and shared rooms have lower means of $157 and $125, respectively. Hotel rooms also have the largest IQR of $313, suggesting greater price variation.
+Nightly Price by Room Type: Hotel rooms have the highest mean nightly price at approximately \$445, followed by entire homes/apartments at \$270. Private rooms and shared rooms have lower means of \$157 and \$125, respectively. Hotel rooms also have the largest IQR of \$313, suggesting greater price variation.
 
-Guest Capacity vs. Nightly Price: Mean nightly price generally increases with guest capacity, from approximately $93 for one guest to $446 for eight guests. The standard deviation and IQR also tend to increase, suggesting that larger accommodations have greater variation in nightly prices.
-
+Guest Capacity vs. Nightly Price: Mean nightly price generally increases with guest capacity, from approximately \$93 for one guest to \$446 for eight guests. The standard deviation and IQR also tend to increase, suggesting that larger accommodations have greater variation in nightly prices.
 
 ### Interaction
 
-Given that our analysis above focuses on only one categorical variable (room_type), we will use that as the categorical variable for this section.
+Given that our dataset only natively includes one categorical variable (room_type), we will use that as the categorical variable for this section.
 
-First, we look back at the relationship between Accommodates and Availability Over Next Year with the added information from Room Type.
+First, we look back at the relationship between Guest Capacity and Availability Over Next Year with the added information from Room Type.
 
 ```{r}
 #| label: interaction 1
@@ -559,17 +549,17 @@ listings_clean |>
   geom_point() +
   geom_smooth(method = "lm", se = FALSE) +
   labs(
-    title = "Accomodates vs. Availability & Room Type",
-    x = "Number of People Accomodated",
+    title = "Guest Capacity vs. Availability & Room Type",
+    x = "Number of Guests Accomodated",
     y = "Number of Days Available Over Next Year",
     color = "Room Type"
   ) +
   theme_bw()
 ```
 
-This initial analysis seems to demonstrate that the relationship between Accommodates and Availability is similar for both whole homes and private rooms, with a slight positive trend. Meanwhile, hotel rooms have a much weaker positive relationship and shared rooms have a strong negative relationship.
+This graph shows that the relationship between Number of Guests Accomodated and Availability is similar for both whole homes and private rooms, with a slight positive trend. Meanwhile, hotel rooms have a much weaker positive relationship while shared rooms have a strong negative relationship.
 
-Finally, we look at the relationship between Price and Availability.
+Finally, we look back at the relationship between Price and Availability with the added interaction with Room Type.
 
 ```{r}
 #| label: interaction 2
@@ -586,8 +576,16 @@ listings_clean |>
   theme_bw()
 ```
 
-Here, we see that more expensive whole homes are, on average, more available as price increases. Meanwhile, more expensive shared rooms appear to be less available, and hotel rooms and private rooms show essentially no difference in availability based on price.
+Here, we see that more expensive whole homes are, on average, more available as price increases. Meanwhile, more expensive shared rooms appear to have less avaliability as price increases while hotel rooms and private rooms show essentially no difference in availability based on price.
 
 ## AI Disclosure
 
-Used Chatgpt to help correct mistakes and syntax error in code. Also used chatgpt to refresh on how to write certain lines of code (parameters for geom_smooth, geom_point, etc). Used chat to help analyze or clarify patterns in EDA and visualization when graphs or tables were not super clear. Ai was also used to figure out factor levels and groupings in the bivariate visualization for minimum nights.
+We used ChatGPT/LLMs to:
+
+- help correct mistakes and syntax error in code,
+
+- refresh ourselves on how to write certain lines of code (parameters for geom_smooth, geom_point, etc),
+
+- help analyze or clarify patterns in EDA and visualization when graphs or tables were not super clear, and
+
+- figure out factor levels and groupings in the bivariate visualization for minimum nights.
