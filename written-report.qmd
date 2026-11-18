@@ -578,6 +578,25 @@ listings_clean |>
 
 Here, we see that more expensive whole homes are, on average, more available as price increases. Meanwhile, more expensive shared rooms appear to have less avaliability as price increases while hotel rooms and private rooms show essentially no difference in availability based on price.
 
+**Modeling**
+
+```{r}
+#| label: modeling
+
+listings_clean <- listings_clean |>
+  mutate(log_bedrooms = log(bedrooms))
+
+price_fit_1 <- lm(log(price) ~ availability_365 + minimum_nights + room_type +
+                    neighbourhood_group_cleansed + accommodates + review_scores_rating,
+                  data = listings_clean)
+
+tidy(price_fit_1) |>
+  kable(digits = 3)
+
+glance(price_fit_1)$adj.r.squared
+glance(price_fit_1)$r.squared
+```
+
 ## AI Disclosure
 
 We used ChatGPT/LLMs to:
