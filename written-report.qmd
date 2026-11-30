@@ -17,6 +17,7 @@ library(tidyverse)
 library(tidymodels)
 library(knitr)
 library(GGally)
+library(patchwork)
 ```
 
 ```{r}
@@ -61,91 +62,97 @@ listings_clean <- listings |>
 ```{r}
 #| label: univariate-eda
 
-listings_clean |>
+availability <- listings_clean |>
   filter(!is.na(availability_365)) |>
   ggplot(aes(x = availability_365)) +
   geom_histogram(fill = "#4472A1", color = "white") +
   labs(
-    title = "Availability of Home Over Next 365 Days",
-    subtitle = "Distribution of availability of home over next 365 days",
+    title = "Availability Over Next Year",
     x = "Days Available",
     y = "Number of Listings"
   ) +
   theme_bw()
 
-listings_clean |>
+minimum_nights <- listings_clean |>
   filter(!is.na(minimum_nights)) |>
   ggplot(aes(x = minimum_nights)) +
     geom_histogram(binwidth = 1, fill = "#4472A1", color = "white") +
     coord_cartesian(xlim = c(0, 32)) +
     labs(
       title = "Minimum Nights Required",
-      subtitle = "Distribution of minimum booking requirements",
       x = "Minimum Nights",
       y = "Number of Listings"
     ) +
     theme_bw()
 
-listings_clean |>
+room_type <- listings_clean |>
   filter(!is.na(room_type)) |>
   ggplot(aes(x = room_type)) + 
     geom_bar(fill = "#4472A1", color = "white") +
     labs(
       title = "Listings by Room Type",
-      subtitle = "Distribution across accommodation types",
       x = "Room Type",
       y = "Number of Listings"
     ) +
-    theme_bw()
+    theme_bw() +
+    theme(
+      axis.text.x = element_text(size = 5)
+    )
 
-listings_clean |>
+booking_prices <- listings_clean |>
   filter(!is.na(price)) |>
   ggplot(aes(x = price)) + 
   geom_histogram(fill = "#4472A1", color = "white") +
   labs(
     title = "Listings by Price",
-    subtitle = "Distribution of booking prices",
+    subtitle = "Per night",
     x = "Price ($)",
     y = "Number of Listings"
   ) +
   theme_bw()
 
-listings_clean |>
+bourough <- listings_clean |>
   filter(!is.na(neighbourhood_group_cleansed)) |>
   ggplot(aes(x = neighbourhood_group_cleansed)) +
     geom_bar(fill = "#4472A1", color = "white") +
     labs(
       title = "Listings by Borough",
-      subtitle = "Geographic distribution of listings",
       x = "Borough",
       y = "Number of Listings"
     ) +
-    theme_bw()
+    theme_bw() + 
+    theme(
+      axis.text.x = element_text(size = 5.5)
+    )
 
-listings_clean |>
+capacity <- listings_clean |>
   filter(!is.na(accommodates)) |>
   ggplot(aes(x = accommodates)) + 
     geom_bar(fill = "#4472A1", color = "white") +
     labs(
-      title = "Guest Capacity of Listings",
-      subtitle = "Number of guests each listing accommodates",
+      title = "Guest Capacity",
       x = "Maximum Guests",
       y = "Number of Listings"
     ) +
     theme_bw()
 
 
-listings_clean |>
+bedrooms <- listings_clean |>
   filter(!is.na(bedrooms)) |>
   ggplot(aes(x = factor(bedrooms))) +
     geom_bar(fill = "#4472A1", color = "white") +
     labs(
-      title = "Number of Bedrooms per Listing",
-      subtitle = "Most listings have one or two bedrooms",
+      title = "Number of Bedrooms",
       x = "Number of Bedrooms",
       y = "Number of Listings"
     ) +
     theme_bw()
+
+(availability + minimum_nights + room_type + bedrooms) + 
+  plot_layout(ncol = 2, axis_titles = "collect")
+
+(bourough + capacity + booking_prices) + 
+  plot_layout(ncol = 2, axis_titles = "collect")
 ```
 
 **Visualizations Summary Statistics:**
@@ -163,122 +170,6 @@ Accommodates: The most listings accommodate two guests, with one- and four-guest
 Room Type: Entire homes or apartments are the most common listing type, followed by private rooms. Hotel rooms and shared rooms represent only a small proportion of the market. This suggests that travelers can find both independent accommodations and private rooms within shared properties, while alternative accommodation types are comparatively uncommon.
 
 Borough: Manhattan has the most listings, followed by Brooklyn, Queens, the Bronx, and Staten Island. Manhattan and Brooklyn account for the largest share of listings, indicating that Airbnb accommodations are concentrated in these two boroughs. Staten Island and the Bronx have considerably fewer listings, suggesting a less extensive presence in those areas.
-
-*Availability Over Next Year*
-
-```{r}
-#| label: univariate-summary 1
-
-listings_clean |>
-  filter(!is.na(availability_365)) |>
-  summarize(
-    mean = mean(availability_365),
-    median = median(availability_365),
-    sd = sd(availability_365),
-    iqr = IQR(availability_365),
-    min = min(availability_365),
-    max = max(availability_365)
-  ) |> 
-  kable()
-```
-
-*Minimum Nights*
-
-```{r}
-#| label: univariate-summary 2
-
-listings_clean |>
-  filter(!is.na(minimum_nights)) |>
-  summarize(
-    mean = mean(minimum_nights),
-    median = median(minimum_nights),
-    sd = sd(minimum_nights),
-    iqr = IQR(minimum_nights),
-    min = min(minimum_nights),
-    max = max(minimum_nights)
-  ) |> 
-  kable()
-```
-
-*Price (\$)*
-
-```{r}
-#| label: univariate-summary 3
-
-listings_clean |>
-  filter(!is.na(price)) |>
-  summarize(
-    mean = mean(price),
-    median = median(price),
-    sd = sd(price),
-    iqr = IQR(price),
-    min = min(price),
-    max = max(price)
-  ) |> 
-  kable()
-```
-
-*Bedrooms*
-
-```{r}
-#| label: univariate-summary  4
-
-listings_clean |>
-  filter(!is.na(bedrooms)) |>
-  summarize(
-    mean = mean(bedrooms),
-    median = median(bedrooms),
-    sd = sd(bedrooms),
-    iqr = IQR(bedrooms),
-    min = min(bedrooms),
-    max = max(bedrooms)
-  ) |> 
-  kable()
-```
-
-*Accommodates*
-
-```{r}
-#| label: univariate-summary 5
-
-listings_clean |>
-  filter(!is.na(accommodates)) |>
-  summarize(
-    mean = mean(accommodates),
-    median = median(accommodates),
-    sd = sd(accommodates),
-    iqr = IQR(accommodates),
-    min = min(accommodates),
-    max = max(accommodates)
-  ) |> 
-  kable()
-```
-
-*Room Type*
-
-```{r}
-#| label: univariate-summary 6
-
-listings_clean |>
-  filter(!is.na(room_type)) |>
-  group_by(room_type) |>
-  summarize(count = n()) |>
-  mutate(prop = count / sum(count)) |> 
-  kable()
-```
-
-Borough
-
-```{r}
-#| label: univariate-summary 7
-#| 
-listings_clean |>
-  filter(!is.na(neighbourhood_group_cleansed)) |>
-  group_by(neighbourhood_group_cleansed) |>
-  summarize(count = n()) |>
-  mutate(prop = count / sum(count)) |> 
-  kable()
-```
 
 **EDA Summary Statistics:**
 
@@ -299,7 +190,7 @@ Borough: Manhattan contains the largest proportion of listings, at approximately
 ### Bivariate
 
 ```{r}
-listings_clean |>
+price_borough <- listings_clean |>
   filter(!is.na(price)) |>
   ggplot(aes(x = neighbourhood_group_cleansed, y = price)) +
   geom_boxplot(fill = "#4472A1") +
@@ -308,11 +199,14 @@ listings_clean |>
     x = "Borough",
     y = "Nightly Price ($)"
   ) +
-  theme_bw()
+  theme_bw() + 
+  theme(
+    axis.text.x = element_text(size = 5.5)
+  )
 ```
 
 ```{r}
-listings_clean |>
+price_room <- listings_clean |>
   filter(!is.na(price)) |>
   ggplot(aes(x = room_type, y = price)) +
   geom_boxplot(fill = "#4472A1") +
@@ -321,11 +215,14 @@ listings_clean |>
     x = "Room Type",
     y = "Nightly Price ($)"
   ) +
-  theme_bw()
+  theme_bw() + 
+  theme(
+    axis.text.x = element_text(size = 5.5)
+  )
 ```
 
 ```{r}
-listings_clean |>
+capacity_price <- listings_clean |>
   filter(!is.na(price), !is.na(accommodates)) |>
   ggplot(aes(x = accommodates, y = price)) +
   geom_point() +
@@ -336,6 +233,11 @@ listings_clean |>
     y = "Nightly Price ($)"
   ) +
   theme_bw()
+```
+
+```{r}
+price_borough + price_room + capacity_price +
+  plot_layout(ncol = 2, axis_titles = "collect")
 ```
 
 **Visualizations Summary Statistics:**
@@ -464,6 +366,124 @@ We used ChatGPT/LLMs to:
 - figure out factor levels and groupings in the bivariate visualization for minimum nights.
 
 # Appendix A: Additional EDA
+
+
+*Availability Over Next Year*
+
+```{r}
+#| label: univariate-summary 1
+
+listings_clean |>
+  filter(!is.na(availability_365)) |>
+  summarize(
+    mean = mean(availability_365),
+    median = median(availability_365),
+    sd = sd(availability_365),
+    iqr = IQR(availability_365),
+    min = min(availability_365),
+    max = max(availability_365)
+  ) |> 
+  kable()
+```
+
+*Minimum Nights*
+
+```{r}
+#| label: univariate-summary 2
+
+listings_clean |>
+  filter(!is.na(minimum_nights)) |>
+  summarize(
+    mean = mean(minimum_nights),
+    median = median(minimum_nights),
+    sd = sd(minimum_nights),
+    iqr = IQR(minimum_nights),
+    min = min(minimum_nights),
+    max = max(minimum_nights)
+  ) |> 
+  kable()
+```
+
+*Price (\$)*
+
+```{r}
+#| label: univariate-summary 3
+
+listings_clean |>
+  filter(!is.na(price)) |>
+  summarize(
+    mean = mean(price),
+    median = median(price),
+    sd = sd(price),
+    iqr = IQR(price),
+    min = min(price),
+    max = max(price)
+  ) |> 
+  kable()
+```
+
+*Bedrooms*
+
+```{r}
+#| label: univariate-summary  4
+
+listings_clean |>
+  filter(!is.na(bedrooms)) |>
+  summarize(
+    mean = mean(bedrooms),
+    median = median(bedrooms),
+    sd = sd(bedrooms),
+    iqr = IQR(bedrooms),
+    min = min(bedrooms),
+    max = max(bedrooms)
+  ) |> 
+  kable()
+```
+
+*Accommodates*
+
+```{r}
+#| label: univariate-summary 5
+
+listings_clean |>
+  filter(!is.na(accommodates)) |>
+  summarize(
+    mean = mean(accommodates),
+    median = median(accommodates),
+    sd = sd(accommodates),
+    iqr = IQR(accommodates),
+    min = min(accommodates),
+    max = max(accommodates)
+  ) |> 
+  kable()
+```
+
+*Room Type*
+
+```{r}
+#| label: univariate-summary 6
+
+listings_clean |>
+  filter(!is.na(room_type)) |>
+  group_by(room_type) |>
+  summarize(count = n()) |>
+  mutate(prop = count / sum(count)) |> 
+  kable()
+```
+
+Borough
+
+```{r}
+#| label: univariate-summary 7
+#| 
+listings_clean |>
+  filter(!is.na(neighbourhood_group_cleansed)) |>
+  group_by(neighbourhood_group_cleansed) |>
+  summarize(count = n()) |>
+  mutate(prop = count / sum(count)) |> 
+  kable()
+```
+
 
 ```{r}
 listings_clean |>
@@ -610,5 +630,3 @@ listings_clean |>
 ```
 
 This graph shows that the relationship between Number of Guests Accomodated and Availability is similar for both whole homes and private rooms, with a slight positive trend. Meanwhile, hotel rooms have a much weaker positive relationship while shared rooms have a strong negative relationship.
-
-Finally,
