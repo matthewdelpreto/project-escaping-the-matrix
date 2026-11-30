@@ -1,7 +1,7 @@
 ---
 title: "AirBnB"
 author: "Escaping the Matrix: Alex Chu, Eli Coustan, Matthew Del Preto"
-date: "10/29/2026"
+date: "11/30/2026"
 format: pdf
 execute: 
   warning: false
@@ -337,6 +337,8 @@ Here, we see that more expensive whole homes are, on average, more available as 
 
 # Modeling
 
+**Methodology**
+
 To build the model, we started with a group of 7 predictors we selected as being possibly associated with price, including availability over the next 365 days, minimum nights required, number of bedrooms, room type, borough, number of accommodates, and review score. We applied a log-transform on price, the response variable, as its distribution is heavily right-skewed. Using these predictors as the baseline, we used a backward elimination procedure to select the best model using $\text{adjusted} \space R^2$ as the performance metric. This procedure involves removing one predictor one a time, checking if the $\text{adjusted} \space R^2$ increases, and then repeating the procedure with a smaller set of predictors until we arrive at the model with the highest $\text{adjusted} \space R^2$. Using this procedure, we arrived at the model with 6 predictors, including availability over the next 365 days, minimum nights required, room type, borough, number of accommodates, and review score, only missing number of bedrooms. This best model has an $R^2$ value of 0.562, meaning about 56.2% of the variability in price is explained by this set of predictors.
 
 ```{r}
@@ -355,6 +357,8 @@ tidy(price_fit_1) |>
 glance(price_fit_1)$adj.r.squared
 glance(price_fit_1)$r.squared
 ```
+
+**Model Conditions and Diagnostics**
 
 After building the model, we must check model conditions for the predictors and response.
 
@@ -381,7 +385,9 @@ To check model diagnostics, we can filter observations with high Cook's Distance
 #| label: check's Cook's Distance
 
 augment(price_fit_1) |>
-  filter(.cooksd > 0.5)
+  filter(.cooksd > 0.5) |>
+  select(.cooksd) |>
+  kable()
 
 ```
 
@@ -392,7 +398,8 @@ We can also check for multicollinearity using the variance inflation factor.
 ```{r}
 #| label: check VIF
 
-vif(price_fit_1)
+vif(price_fit_1) |>
+  kable(digits = 3)
 ```
 
 The boroughs seem to have some level of multicollinearity, having VIF values above 5. However, none are above 10, so we do not have concerning multicollinearity.
@@ -412,7 +419,6 @@ We used ChatGPT/LLMs to:
 - figure out factor levels and groupings in the bivariate visualization for minimum nights.
 
 # Appendix A: Additional EDA
-
 
 *Availability Over Next Year*
 
@@ -529,7 +535,6 @@ listings_clean |>
   mutate(prop = count / sum(count)) |> 
   kable()
 ```
-
 
 ```{r}
 listings_clean |>
