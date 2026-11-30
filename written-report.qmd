@@ -17,6 +17,7 @@ library(tidyverse)
 library(tidymodels)
 library(knitr)
 library(GGally)
+library(rms)
 ```
 
 ```{r}
@@ -171,7 +172,7 @@ Borough: Manhattan has the most listings, followed by Brooklyn, Queens, the Bron
 
 listings_clean |>
   filter(!is.na(availability_365)) |>
-  summarize(
+  summarise(
     mean = mean(availability_365),
     median = median(availability_365),
     sd = sd(availability_365),
@@ -189,7 +190,7 @@ listings_clean |>
 
 listings_clean |>
   filter(!is.na(minimum_nights)) |>
-  summarize(
+  summarise(
     mean = mean(minimum_nights),
     median = median(minimum_nights),
     sd = sd(minimum_nights),
@@ -207,7 +208,7 @@ listings_clean |>
 
 listings_clean |>
   filter(!is.na(price)) |>
-  summarize(
+  summarise(
     mean = mean(price),
     median = median(price),
     sd = sd(price),
@@ -225,7 +226,7 @@ listings_clean |>
 
 listings_clean |>
   filter(!is.na(bedrooms)) |>
-  summarize(
+  summarise(
     mean = mean(bedrooms),
     median = median(bedrooms),
     sd = sd(bedrooms),
@@ -243,7 +244,7 @@ listings_clean |>
 
 listings_clean |>
   filter(!is.na(accommodates)) |>
-  summarize(
+  summarise(
     mean = mean(accommodates),
     median = median(accommodates),
     sd = sd(accommodates),
@@ -262,7 +263,7 @@ listings_clean |>
 listings_clean |>
   filter(!is.na(room_type)) |>
   group_by(room_type) |>
-  summarize(count = n()) |>
+  summarise(count = n()) |>
   mutate(prop = count / sum(count)) |> 
   kable()
 ```
@@ -275,7 +276,7 @@ Borough
 listings_clean |>
   filter(!is.na(neighbourhood_group_cleansed)) |>
   group_by(neighbourhood_group_cleansed) |>
-  summarize(count = n()) |>
+  summarise(count = n()) |>
   mutate(prop = count / sum(count)) |> 
   kable()
 ```
@@ -354,7 +355,7 @@ Nightly Price by Borough
 listings_clean |>
   filter(!is.na(neighbourhood_group_cleansed), !is.na(price)) |>
   group_by(neighbourhood_group_cleansed) |>
-  summarize(
+  summarise(
     count = n(),
     mean = mean(price),
     median = median(price),
@@ -372,7 +373,7 @@ Nightly Price by Room Type
 listings_clean |>
   filter(!is.na(room_type), !is.na(price)) |>
   group_by(room_type) |>
-  summarize(
+  summarise(
     count = n(),
     mean = mean(price),
     median = median(price),
@@ -390,7 +391,7 @@ Guest Capacity vs. Nightly Price
 listings_clean |>
   filter(!is.na(accommodates), !is.na(price)) |>
   group_by(accommodates) |>
-  summarize(
+  summarise(
     count = n(),
     mean = mean(price),
     median = median(price),
@@ -430,12 +431,14 @@ listings_clean |>
   theme_bw()
 ```
 
-Here, we see that more expensive whole homes are, on average, more available as price increases. Meanwhile, more expensive shared rooms appear to have less avaliability as price increases while hotel rooms and private rooms show essentially no difference in availability based on price.
+Here, we see that more expensive whole homes are, on average, more available as price increases. Meanwhile, more expensive shared rooms appear to have less availability as price increases while hotel rooms and private rooms show essentially no difference in availability based on price.
 
-**Modeling**
+# Modeling
+
+To build the model, we started with a group of 7 predictors we selected as being possibly associated with price, including availability over the next 365 days, minimum nights required, number of bedrooms, room type, borough, number of accommodates, and review score. We applied a log-transform on price, the response variable, as its distribution is heavily right-skewed. Using these predictors as the baseline, we used a backward elimination procedure to select the best model using $\text{adjusted} \space R^2$ as the performance metric. This procedure involves removing one predictor one a time, checking if the $\text{adjusted} \space R^2$ increases, and then repeating the procedure with a smaller set of predictors until we arrive at the model with the highest $\text{adjusted} \space R^2$. Using this procedure, we arrived at the model with 6 predictors, including availability over the next 365 days, minimum nights required, room type, borough, number of accommodates, and review score, only missing number of bedrooms. This best model has an $R^2$ value of 0.562, meaning about 56.2% of the variability in price is explained by this set of predictors.
 
 ```{r}
-#| label: modeling
+#| label: initial-modeling
 
 listings_clean <- listings_clean |>
   mutate(log_bedrooms = log(bedrooms))
@@ -451,6 +454,49 @@ glance(price_fit_1)$adj.r.squared
 glance(price_fit_1)$r.squared
 ```
 
+After building the model, we must check model conditions for the predictors and response.
+
+To check linearity and equal variance, we create a plot of residuals versus fitted values to look for any noticeable pattern and that the residuals are equally spread around 0. We took a random sample of 1000 observations to make the visualization easier to interpret.
+
+```{r}
+#| label: check linearity and equal variance
+
+set.seed(1234)
+
+fit_sample <- augment(price_fit_1) |>
+  slice_sample(n = 1000)
+
+ggplot(fit_sample, aes(x = .fitted, y = .resid)) +
+  geom_point()
+         
+```
+
+Barring a few outliers, are model seems to pass the linearity and equal variance assumptions, as there is no clear pattern, the points are centered around 0, and the variance is relatively consistent. Our sample size is larger than 30, so the normality assumption is also true. Each observation can be assumed to be independent, so the independence assumption also passes.
+
+To check model diagnostics, we can filter observations with high Cook's Distance values.
+
+```{r}
+#| label: check's Cook's Distance
+
+augment(price_fit_1) |>
+  filter(.cooksd > 0.5)
+
+```
+
+There are no observations with a Cook's Distance above 0.5, so there are no points with concerning influence.
+
+We can also check for multicollinearity using the variance inflation factor.
+
+```{r}
+#| label: check VIF
+
+vif(price_fit_1)
+```
+
+The boroughs seem to have some level of multicollinearity, having VIF values above 5. However, none are above 10, so we do not have concerning multicollinearity.
+
+Now that conditions and diagnostics have been checked, we can accept our final model.
+
 ## AI Disclosure
 
 We used ChatGPT/LLMs to:
@@ -463,152 +509,4 @@ We used ChatGPT/LLMs to:
 
 - figure out factor levels and groupings in the bivariate visualization for minimum nights.
 
-# Appendix A: Additional EDA
-
-```{r}
-listings_clean |>
-  ggplot(aes(x = accommodates, y = availability_365)) +
-  geom_point() +
-  geom_smooth(method = "lm") +
-  labs(
-    title = "Guest Capacity vs. Availability",
-    x = "Number of Guests Accommodated",
-    y = "Days Available Over Next Year"
-  ) +
-  theme_bw()
-```
-
-Guest Capacity vs. Availability: The scatterplot shows a weak positive relationship between the number of guests a listing accommodates and its availability over the next year. The fitted line slopes upward, suggesting that listings that support more guests tend to have slightly higher availability. However, availability varies considerably at nearly every guest capacity, and there is no clear trend amongst the scatterplot. This variation may suggest that guest capacity alone is not a strong predictor of availability.
-
-```{r}
-listings_clean |>
-  ggplot(aes(x = room_type, y = availability_365)) +
-  geom_boxplot(fill = "#4472A1") +
-  labs(
-    title = "Availability by Room Type",
-    x = "Room Type",
-    y = "Days Available Over Next Year"
-  ) +
-  theme_bw()
-```
-
-Availability by Room Type: When looking at the visualization, availability varies across different room types, with hotel rooms and shared rooms having the highest median availability at approximately 315 and 310 days, respectively. Homes/apartments have a median availability of around 210 days, while private rooms have the lowest at around 180 days. Homes/apartments and private rooms also show a much wider range of availability, while hotel rooms tend to have higher availability overall, with a few exceptions.
-
-```{r}
-listings_clean |>
-  filter(!is.na(minimum_nights), !is.na(availability_365)) |>
-  mutate(
-    minimum_nights_group = case_when(
-      minimum_nights <= 3 ~ "1–3",
-      minimum_nights <= 7 ~ "4–7",
-      minimum_nights < 30 ~ "8–29",
-      minimum_nights == 30 ~ "30",
-      TRUE ~ "31+"
-    ),
-    minimum_nights_group = factor(
-      minimum_nights_group,
-      levels = c("1–3", "4–7", "8–29", "30", "31+")
-    )
-  ) |>
-  ggplot(aes(x = minimum_nights_group, y = availability_365)) +
-  geom_boxplot(fill = "#4472A1") +
-  labs(
-    title = "Availability by Minimum Stay Requirement",
-    x = "Minimum Nights Required",
-    y = "Days Available Over Next Year"
-  ) +
-  theme_bw()
-```
-
-Availability by Minimum Stay Requirement: When looking at the visualization, it shows that availability varies across/by minimum stay requirements, with listings requiring 8–29 nights having the highest median availability at approximately 300 days. Listings requiring 4-7 nights have the lowest median availability at around 160 days, while surprisingly, listings requiring exactly 30 nights spike with the median of approx 195 days. The 5 categories show variation, with distributions overlapping considerably. This suggests that minimum stay requirements may be associated with availability, although there is no clear linear pattern.
-
-Availability by Minimum Stay Requirement
-
-```{r}
-#| label: bivariate-eda-1
-
-listings_clean |>
-  filter(!is.na(minimum_nights), !is.na(availability_365)) |>
-  mutate(
-    minimum_nights_group = case_when(
-      minimum_nights <= 3 ~ "1–3",
-      minimum_nights <= 7 ~ "4–7",
-      minimum_nights < 30 ~ "8–29",
-      minimum_nights == 30 ~ "30",
-      TRUE ~ "31+"
-    )
-  ) |>
-  group_by(minimum_nights_group) |>
-  summarize(
-    count = n(),
-    mean = mean(availability_365),
-    median = median(availability_365),
-    sd = sd(availability_365),
-    iqr = IQR(availability_365)
-  ) |>
-  kable()
-```
-
-Availability by Room Type
-
-```{r}
-#| label: bivariate-eda-2
-
-listings_clean |>
-  filter(!is.na(room_type), !is.na(availability_365)) |>
-  group_by(room_type) |>
-  summarize(
-    count = n(),
-    mean = mean(availability_365),
-    median = median(availability_365),
-    sd = sd(availability_365),
-    iqr = IQR(availability_365)
-  ) |>
-  kable()
-```
-
-Guest Capacity vs. Availability
-
-```{r}
-#| label: bivariate-eda-3
-
-
-listings_clean |>
-  filter(!is.na(accommodates), !is.na(availability_365)) |>
-  group_by(accommodates) |>
-  summarize(
-    count = n(),
-    mean = mean(availability_365),
-    median = median(availability_365),
-    sd = sd(availability_365),
-    iqr = IQR(availability_365)
-  ) |>
-  kable(digits = 2)
-```
-
-Availability by Minimum Stay Requirement: Listings requiring 8–29 nights have the highest mean availability at approximately 230 days, while those requiring 4–7 nights have the lowest at 175 days. Listings requiring exactly 30 nights make up the majority of the dataset (23,802 listings), with a mean availability of 180 days. Overall, availability varies across minimum stay requirements, although there is no clear increasing or decreasing pattern.
-
-Availability by Room Type: Hotel rooms have the highest mean availability at approximately 269 days, followed by shared rooms at 248 days. Entire homes/apartments and private rooms have lower means of 186 and 181 days, respectively. Private rooms also have the largest IQR of 306 days, suggesting greater variation in availability.
-
-Guest Capacity vs. Availability: Mean availability generally increases with guest capacity, from approximately 176 days for one guest to 296 days for sixteen guests. However, the relatively large standard deviations suggest that availability still varies considerably within each guest capacity.
-
-First, we look back at the relationship between Guest Capacity and Availability Over Next Year with the added information from Room Type.
-
-```{r}
-#| label: interaction 1
-listings_clean |>
-  ggplot(aes(x = accommodates, y = availability_365, color = room_type)) + 
-  geom_point() +
-  geom_smooth(method = "lm", se = FALSE) +
-  labs(
-    title = "Guest Capacity vs. Availability & Room Type",
-    x = "Number of Guests Accomodated",
-    y = "Number of Days Available Over Next Year",
-    color = "Room Type"
-  ) +
-  theme_bw()
-```
-
-This graph shows that the relationship between Number of Guests Accomodated and Availability is similar for both whole homes and private rooms, with a slight positive trend. Meanwhile, hotel rooms have a much weaker positive relationship while shared rooms have a strong negative relationship.
-
-Finally,
+# 
