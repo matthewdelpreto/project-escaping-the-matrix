@@ -418,6 +418,8 @@ We used ChatGPT/LLMs to:
 
 - figure out factor levels and groupings in the bivariate visualization for minimum nights.
 
+\pagebreak
+
 # Appendix A: Additional EDA
 
 *Availability Over Next Year*
