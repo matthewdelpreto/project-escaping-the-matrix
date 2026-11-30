@@ -421,7 +421,7 @@ We used ChatGPT/LLMs to:
 
 listings_clean |>
   filter(!is.na(availability_365)) |>
-  summarize(
+  summarise(
     mean = mean(availability_365),
     median = median(availability_365),
     sd = sd(availability_365),
@@ -439,7 +439,7 @@ listings_clean |>
 
 listings_clean |>
   filter(!is.na(minimum_nights)) |>
-  summarize(
+  summarise(
     mean = mean(minimum_nights),
     median = median(minimum_nights),
     sd = sd(minimum_nights),
@@ -457,7 +457,7 @@ listings_clean |>
 
 listings_clean |>
   filter(!is.na(price)) |>
-  summarize(
+  summarise(
     mean = mean(price),
     median = median(price),
     sd = sd(price),
@@ -475,7 +475,7 @@ listings_clean |>
 
 listings_clean |>
   filter(!is.na(bedrooms)) |>
-  summarize(
+  summarise(
     mean = mean(bedrooms),
     median = median(bedrooms),
     sd = sd(bedrooms),
@@ -493,7 +493,7 @@ listings_clean |>
 
 listings_clean |>
   filter(!is.na(accommodates)) |>
-  summarize(
+  summarise(
     mean = mean(accommodates),
     median = median(accommodates),
     sd = sd(accommodates),
@@ -512,7 +512,7 @@ listings_clean |>
 listings_clean |>
   filter(!is.na(room_type)) |>
   group_by(room_type) |>
-  summarize(count = n()) |>
+  summarise(count = n()) |>
   mutate(prop = count / sum(count)) |> 
   kable()
 ```
@@ -525,7 +525,7 @@ Borough
 listings_clean |>
   filter(!is.na(neighbourhood_group_cleansed)) |>
   group_by(neighbourhood_group_cleansed) |>
-  summarize(count = n()) |>
+  summarise(count = n()) |>
   mutate(prop = count / sum(count)) |> 
   kable()
 ```
@@ -605,7 +605,7 @@ listings_clean |>
     )
   ) |>
   group_by(minimum_nights_group) |>
-  summarize(
+  summarise(
     count = n(),
     mean = mean(availability_365),
     median = median(availability_365),
@@ -623,7 +623,7 @@ Availability by Room Type
 listings_clean |>
   filter(!is.na(room_type), !is.na(availability_365)) |>
   group_by(room_type) |>
-  summarize(
+  summarise(
     count = n(),
     mean = mean(availability_365),
     median = median(availability_365),
@@ -642,7 +642,7 @@ Guest Capacity vs. Availability
 listings_clean |>
   filter(!is.na(accommodates), !is.na(availability_365)) |>
   group_by(accommodates) |>
-  summarize(
+  summarise(
     count = n(),
     mean = mean(availability_365),
     median = median(availability_365),
