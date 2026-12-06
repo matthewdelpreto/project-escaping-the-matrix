@@ -260,6 +260,9 @@ We then explored interaction effects. We thought it'd be interesting to study th
 
 We did not feel the need to explore further interaction effects for two reasons: 1) we wanted interaction effects to have a clear rationale for why it might matter (e.g. if you are booking a shared room, capacity might not matter as much since you're likely not with a large group), and 2) we wanted to make sure we didn't over-inflate the number of predictors in our model.
 
+Finally, in response to feedback from our presentation, we tried replacing the bourough (neighborhood group) with an adjusted version of latitude and longitude (based on an offset from Times Square, as that was the approach taken by the other NYC paper cited above). This led to a lower $\text{adjusted} \space R^2$ value, so we chose to stick with our existing model.
+
+
 ```{r}
 #| label: initial-modeling
 
@@ -271,11 +274,35 @@ price_fit_1 <- lm(log(price) ~ availability_365 + minimum_nights + room_type +
                     accommodates * room_type + minimum_nights * room_type,
                   data = listings_clean)
 
+
+listings_location_offset <- listings_clean |> 
+  mutate(
+    lat = latitude - 40.758896,
+    long = longitude - -73.985130
+  )
+
+location_fit <- lm(log(price) ~ availability_365 + minimum_nights + room_type +
+                    lat + long + accommodates + review_scores_rating +
+                    accommodates * room_type + minimum_nights * room_type,
+                  data = listings_location_offset)
+
+tibble(
+  model = c("Borough", "Latitude/Longitude"),
+  r.squared = c(
+    summary(price_fit_1)$r.squared,
+    summary(location_fit)$r.squared
+  ),
+  adj.r.squared = c(
+    summary(price_fit_1)$adj.r.squared,
+    summary(location_fit)$adj.r.squared
+  )
+) |> 
+  kable(digits = 3)
+```
+Final Model: 
+```{r}
 tidy(price_fit_1, conf.int = TRUE) |>
   kable(digits = 5)
-
-glance(price_fit_1)$adj.r.squared
-glance(price_fit_1)$r.squared
 ```
 
 ### **Statistical Inference**
@@ -378,7 +405,15 @@ Furthermore, the interaction between number of accommodates and room type is int
 
 Outline:
 - brief overview of conclusions (alex?)
+
+## Limitations
+
+Next, we want to discuss some of the limitations of our model and dataset. The largest one relates to how the price variable is calculated: based on (what appears to be) the next available check-in date. This means, for example, some prices may be for dates in June 2026 while others are further into the year. We considered other ways of accounting for this, such as limiting check-in dates to a specific range, but concluded that would make it harder to generalize our conclusions to the larger population because it would likely exclude properties that are in high demand.
+
 - comparison to other model (eli)
+
+
+
 - future work (eli)
 - something profound? (eli)
 
