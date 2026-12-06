@@ -354,12 +354,40 @@ price_fit_1 <- lm(log(price) ~ availability_365 + minimum_nights + room_type +
                     accommodates * room_type + minimum_nights * room_type,
                   data = listings_clean)
 
-tidy(price_fit_1) |>
-  kable(digits = 3)
+tidy(price_fit_1, conf.int = TRUE) |>
+  kable(digits = 5)
 
 glance(price_fit_1)$adj.r.squared
 glance(price_fit_1)$r.squared
 ```
+
+### **Statistical Inference**
+
+To better understand how listing characteristics relate to nightly price, we focused on four numerical predictors in our final model: availability, minimum nights, guest capacity, and review scores. For each of these coefficients, we tested the following hypotheses using a significance level of $\alpha = 0.05$:
+
+$$H_0: \beta_j = 0$$
+
+$$H_A: \beta_j \neq 0$$
+
+If the 95% confidence interval does not contain zero and the p-value is less than 0.05, we reject the null hypothesis.
+
+Since we log-transformed price, we used the following formula to find the estimated percentage change in nightly price:
+
+$$100(e^{\hat{\beta}_j}-1)$$
+
+**Availability and Minimum Nights**
+
+Availability has a positive coefficient, with a 95% confidence interval of (0.00043, 0.00057) and a p-value less than 0.001. Since the confidence interval does not contain zero, we reject the null hypothesis. Each additional available day is associated with about a 0.05% increase in predicted nightly price, holding all other predictors constant. Although this relationship is statistically significant, the change in price per additional day is very small.
+
+Minimum nights has a negative coefficient, with a 95% confidence interval of (-0.01502, -0.01389) and a p-value less than 0.001. Since the confidence interval does not contain zero, we also reject the null hypothesis. For entire homes or apartments, each additional night required for a minimum stay is associated with about a 1.4% decrease in predicted nightly price, holding all other predictors constant.
+
+**Guest Capacity and Review Scores**
+
+Guest capacity and review scores both have positive coefficients, with 95% confidence intervals of (0.11217, 0.12220) and (0.11746, 0.14999), respectively. Neither confidence interval contains zero, and both p-values are less than 0.001, so we reject the null hypothesis for both coefficients.
+
+For entire homes or apartments, each additional guest a listing can accommodate is associated with about a 12.4% increase in predicted nightly price. Similarly, a one-point increase in review score is associated with about a 14.3% increase in predicted nightly price, holding all other predictors constant.
+
+Overall, our results suggest that listings with more available days, larger guest capacities, and higher review scores tend to have higher nightly prices, while entire homes or apartments with longer minimum stay requirements tend to have lower nightly prices.
 
 **Model Conditions and Diagnostics**
 
