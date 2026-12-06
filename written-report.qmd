@@ -412,6 +412,36 @@ Next, we want to discuss some of the limitations of our model and dataset. The l
 
 - comparison to other model (eli)
 
+We thought that it would be interesting to briefly compare how the model created in the other research paper compares to ours. Here are the coefficients of the paper's linear model:
+
+| Variable | Coefficient |
+|:---|---:|
+| `accommodates` | 27.7654 |
+| `bathrooms` | 19.4507 |
+| `bedrooms` | 10.6048 |
+| `beds` | -1.1402 |
+| `distance` | -7.0030 |
+
+: Regression Coefficients (2022 Paper)
+
+Their model predicts price, not log(price). We found this interesting, because we noticed that price had a right-skewed distribution that would benefit from a log transform. When we looked at the dataset, we noticed that their 2019 data demonstrated this same pattern, yet they did not choose to log-transform their response.
+
+```{r}
+data_2019 <- read_csv("data/AB_NYC_2019.csv")
+
+data_2019 |>
+  filter(!is.na(price), price < 1000) |>
+  ggplot(aes(x = price)) + 
+  geom_histogram(fill = "#4472A1", color = "white") +
+  labs(
+    title = "Listings by Price (2019 Data)",
+    subtitle = "Per night",
+    x = "Price ($)",
+    y = "Number of Listings"
+  ) +
+  theme_bw()
+
+```
 
 
 - future work (eli)
