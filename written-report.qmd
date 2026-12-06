@@ -39,7 +39,7 @@ We foresee our potential audience being AirBnB hosts, though we think the findin
 
 ## Literature Review
 
-This question is certainly not new; many researchers have conducted modeling using various methods to try to answer this question. For example, [this study](https://link.springer.com/article/10.1007/s10287-024-00511-4) examined listings in the Netherlands, and [this one](https://www.mdpi.com/2071-1050/9/9/1635) looked at ones in Nashville. In fact, this sort of analysis has even been conducted in [NYC](https://www.researchgate.net/publication/388827964_What_Factors_Influence_the_Price_of_Airbnb_Listings_in_New_York_City/). While some of these studies used linear regression models in combination with other approaches, we generally found that these studies emphasized the importance of location (among those that included it), along with factors related to the size of the unit (bedrooms, bathrooms, # of people a listing can accomodate), and review.
+This question is certainly not new; many researchers have conducted modeling using various methods to try to answer this question. For example, [this study](https://link.springer.com/article/10.1007/s10287-024-00511-4) examined listings in the Netherlands, and [this one](https://www.mdpi.com/2071-1050/9/9/1635) looked at ones in Nashville. In fact, this sort of analysis has even been conducted in [NYC](https://www.researchgate.net/publication/388827964_What_Factors_Influence_the_Price_of_Airbnb_Listings_in_New_York_City/). While some of these studies used linear regression models in combination with other approaches, we generally found that these studies emphasized the importance of location (among those that included it), along with factors related to the size of the unit (bedrooms, bathrooms, \# of people a listing can accomodate), and review.
 
 However, in these studies, we found limitations that led us to conclude that our analysis could still be useful. First, the previous analysis conducted in NYC used data from 2019, before the city implemented a ban on rental properties that reduced the number of AirBnB listings by [more than 90%](https://www.wsj.com/real-estate/luxury-homes/the-holdouts-working-around-new-york-citys-airbnb-crackdown-e5eb27bd). We think that our study will provide an interesting point of reference on how this ban may have impacted the importance of various predictors. The other studies, meanwhile, used different data sources and a different set of predictors (e.g. using the number of people a listing could accomodate along with the number of bedrooms/bathrooms as a proxy for room type). We wanted the freedom to use the full set of predictors that our dataset included. Further discussion on both of these factors is included in the discussion section.
 
@@ -144,6 +144,7 @@ bedrooms <- listings_clean |>
 (availability + minimum_nights + room_type + bedrooms) + 
   plot_layout(ncol = 2, axis_titles = "collect")
 ```
+
 First, availability varies considerably across listings. A substantial group has zero available days, while another large group has availability for most of the year. Listings with intermediate availability are distributed across the range, suggesting differences in booking activity, host availability settings, or rental strategies. The distribution may be influenced by both actual reservations and hosts who block dates on their calendars.
 
 Next, we look at minimum nights and find that the distribution shows a striking concentration of listings requiring a 30-night minimum stay, while many other listings require only one to three nights. This suggests that the dataset includes both short-term rentals and properties intended for longer stays. The large spike at 30 nights may reflect monthly rental arrangements or platform-specific booking policies and warrants further investigation.
@@ -152,8 +153,8 @@ Our analyis of room type showed us that entire homes or apartments are the most 
 
 Finally, bedrooms: The most listings have one bedroom, followed by two bedrooms. The number of listings decreases substantially as bedroom count increases, creating a right-skewed distribution. Listings with five or more bedrooms are relatively uncommon, suggesting that the market primarily consists of smaller accommodations.
 
-
 Next, we look at geographic distribution (by bourough), along with capacity and prices:
+
 ```{r}
 (bourough + capacity + booking_prices) + 
   plot_layout(ncol = 2, axis_titles = "collect")
@@ -163,7 +164,7 @@ We find that Manhattan has the most listings, followed by Brooklyn, Queens, the 
 
 Most listings accommodate two guests, but one- and four-guest capacities also appear frequently. The distribution becomes much less common at higher capacities, although a small number of listings accommodate larger groups. This suggests that the market primarily serves individuals, couples, and small groups.
 
-Listing prices are strongly right-skewed, with most listings concentrated at lower price points and fewer listings at higher prices. The highest frequency appears around \$50–\$100, and listing counts generally decline as prices increase. A small number of listings approach \$1,000, indicating a long upper tail that may reflect luxury accommodations or potential outliers. *Note – in this dataset, price is for the next available check-in date, which varies across listings. This creates some limitations  that we will further explain in the discussion section.*
+Listing prices are strongly right-skewed, with most listings concentrated at lower price points and fewer listings at higher prices. The highest frequency appears around \$50–\$100, and listing counts generally decline as prices increase. A small number of listings approach \$1,000, indicating a long upper tail that may reflect luxury accommodations or potential outliers. *Note – in this dataset, price is for the next available check-in date, which varies across listings. This creates some limitations that we will further explain in the discussion section.*
 
 ### Bivariate
 
@@ -228,7 +229,7 @@ Finally, guest capacity has a positive relationship with nightly price; the fitt
 
 ### Interaction
 
-Given that our dataset only natively includes one categorical variable (room_type), we will use that as the categorical variable for this section. Specifically, we wanted to look at the relationship between price and availability with the added interaction with room type to see if there appears to be an interaction effect. We were especially interested in this relationship because the other papers we saw during the literature review did not include room type at all. 
+Given that our dataset only natively includes one categorical variable (room_type), we will use that as the categorical variable for this section. Specifically, we wanted to look at the relationship between price and availability with the added interaction with room type to see if there appears to be an interaction effect. We were especially interested in this relationship because the other papers we saw during the literature review did not include room type at all.
 
 ```{r}
 #| label: interaction 2
@@ -355,7 +356,7 @@ Our final model, using the backward elimination procedure as described above, is
 
 $$\begin{split}\widehat{\log(\mathrm{price})} ={}&4.165 + 0.001(\mathrm{availability\_365}) \\&- 0.014(\mathrm{minimum\_nights})+ 0.266(\mathrm{Hotel\ room}) \\&- 0.301(\mathrm{Private\ room})- 0.471(\mathrm{Shared\ room}) \\&+ 0.318(\mathrm{Brooklyn})+ 0.541(\mathrm{Manhattan})+ 0.132(\mathrm{Queens}) \\&+ 0.016(\mathrm{Staten\ Island})+ 0.117(\mathrm{accommodates}) \\&+ 0.134(\mathrm{review\_scores\_rating}) \\&- 0.036(\mathrm{Hotel\ room})(\mathrm{accommodates}) \\&+ 0.063(\mathrm{Private\ room})(\mathrm{accommodates}) \\&+ 0.177(\mathrm{Shared\ room})(\mathrm{accommodates}) \\&+ 0.014(\mathrm{minimum\_nights})(\mathrm{Hotel\ room}) \\&- 0.010(\mathrm{minimum\_nights})(\mathrm{Private\ room}) \\&- 0.021(\mathrm{minimum\_nights})(\mathrm{Shared\ room})\end{split}$$
 
-Some key interpretations for the coefficients are as follows:
+Some interesting findings can be found about two numerical coefficients.
 
 - Availability: For each additional day that the AirBnB has availability over the next year, the predicted price is expected to not change, holding all else constant. This coefficient result is interesting, as even though the estimated coefficient is 0, availability_365 is still a useful predictor for the model, as indicated by our $\text{adjusted-} R^2$.
 
@@ -368,7 +369,6 @@ The number of accommodates and review score are also significant factors in dete
 Furthermore, the interaction between number of accommodates and room type is interesting to explore. They all do not change the coefficient of `accommodates` too significantly, except for a shared room, where its multiplicative factor changes from 1.13 to 1.35. Because the number of accommodates is also not growing to be an extremely large value, a coefficient value of 0.06 (the interaction with private rooms) is not exceptionally significant, but still interesting to note.
 
 # Discussion/Conclusion
-
 
 ## AI Disclosure
 
@@ -464,7 +464,6 @@ Nightly Price by Borough: Manhattan has the highest mean nightly price at approx
 Nightly Price by Room Type: Hotel rooms have the highest mean nightly price at approximately \$445, followed by entire homes/apartments at \$270. Private rooms and shared rooms have lower means of \$157 and \$125, respectively. Hotel rooms also have the largest IQR of \$313, suggesting greater price variation.
 
 Guest Capacity vs. Nightly Price: Mean nightly price generally increases with guest capacity, from approximately \$93 for one guest to \$446 for eight guests. The standard deviation and IQR also tend to increase, suggesting that larger accommodations have greater variation in nightly prices.
-
 
 *Availability Over Next Year*
 
