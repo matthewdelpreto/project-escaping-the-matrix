@@ -413,6 +413,8 @@ Now that conditions and diagnostics have been checked, we can accept our final m
 
 Our final model, using the backward elimination procedure as described above, is the following:
 
+$$\begin{split}\widehat{\log(\mathrm{price})} ={}&4.165 + 0.001(\mathrm{availability\_365}) \\&- 0.014(\mathrm{minimum\_nights})+ 0.266(\mathrm{Hotel\ room}) \\&- 0.301(\mathrm{Private\ room})- 0.471(\mathrm{Shared\ room}) \\&+ 0.318(\mathrm{Brooklyn})+ 0.541(\mathrm{Manhattan})+ 0.132(\mathrm{Queens}) \\&+ 0.016(\mathrm{Staten\ Island})+ 0.117(\mathrm{accommodates}) \\&+ 0.134(\mathrm{review\_scores\_rating}) \\&- 0.036(\mathrm{Hotel\ room})(\mathrm{accommodates}) \\&+ 0.063(\mathrm{Private\ room})(\mathrm{accommodates}) \\&+ 0.177(\mathrm{Shared\ room})(\mathrm{accommodates}) \\&+ 0.014(\mathrm{minimum\_nights})(\mathrm{Hotel\ room}) \\&- 0.010(\mathrm{minimum\_nights})(\mathrm{Private\ room}) \\&- 0.021(\mathrm{minimum\_nights})(\mathrm{Shared\ room})\end{split}$$
+
 ```{r}
 #| label: final-model
 
