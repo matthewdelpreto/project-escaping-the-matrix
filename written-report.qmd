@@ -29,7 +29,7 @@ listings <- read_csv("data/AirBnB/listings.csv")
 
 # Introduction
 
-***Research Question:** What characteristics of Airbnb listings are associated with higher occupancy rates in New York City?*
+***Research Question:** What characteristics of Airbnb listings are associated with higher prices in New York City?*
 
 In this project, we aim to investigate the relationship between certain characteristics of Airbnb listings and their corresponding occupancy rates (as measured through availability for the next year). We thought this would be interesting to explore, especially in a large, busy, and expensive city like New York.
 
@@ -335,9 +335,7 @@ listings_clean |>
 
 Here, we see that more expensive whole homes are, on average, more available as price increases. Meanwhile, more expensive shared rooms appear to have less availability as price increases while hotel rooms and private rooms show essentially no difference in availability based on price.
 
-# Modeling
-
-**Methodology**
+# Methodology
 
 To build the model, we started with a group of 7 predictors we selected as being possibly associated with price, including availability over the next 365 days, minimum nights required, number of bedrooms, room type, borough, number of accommodates, and review score. We applied a log-transform on price, the response variable, as its distribution is heavily right-skewed. Using these predictors as the baseline, we used a backward elimination procedure to select the best model using $\text{adjusted} \space R^2$ as the performance metric. This procedure involves removing one predictor one a time, checking if the $\text{adjusted} \space R^2$ increases, and then repeating the procedure with a smaller set of predictors until we arrive at the model with the highest $\text{adjusted} \space R^2$. Using this procedure, we arrived at the model with 6 predictors, including availability over the next 365 days, minimum nights required, room type, borough, number of accommodates, and review score, only missing number of bedrooms. This best model has an $R^2$ value of 0.562, meaning about 56.2% of the variability in price is explained by this set of predictors.
 
@@ -405,6 +403,27 @@ vif(price_fit_1) |>
 The boroughs seem to have some level of multicollinearity, having VIF values above 5. However, none are above 10, so we do not have concerning multicollinearity.
 
 Now that conditions and diagnostics have been checked, we can accept our final model.
+
+# Results
+
+Our final model, using the backward elimination procedure as described above, is the following:
+
+```{r}
+#| label: final-model
+
+tidy(price_fit_1) |>
+  kable(digits = 2)
+```
+
+Some key interpretations for the coefficients are as follows:
+
+- Availability: For each additional day that the AirBnB has availability over the next year, the predicted price is expected to not change, holding all else constant. This coefficient result is interesting, as even though the estimated coefficient is 0, availability_365 is still a useful predictor for the model, as indicated by our $\text{adjusted-} R^2$.
+
+- Minimum Nights: For each additional minimum night required to book an AirBnB, the predicted price is expected to multiply by 1.02, holding all else constant. This coefficient is also close to 1, which while not exactly 1, is interesting that this predictor is useful consider its low coefficient value.
+
+For the categorical variables, Manhattan and Brooklyn are interesting to explore as it is predicted to be considerably more expensive than AirBnBs in the Bronx (1.77 and 1.33 times, respectively), which is expected due to tourism and congestion. However, these coefficient values are noticeably higher than other levels and other numerical variables, indicating that these boroughs are siginificant factors in determining price.
+
+The number of accommodates and review score are also significant factors in determining price, as holding all else constant, the predicted price is expected to increase by a multiplicative factor of 1.14 and 1.15. These values are higher than our other coefficients, indicating they have a greater effect on the increase in price. However, it is important to note that review score is locked at 5 max, so values are often hovering between decimal places (4.1 vs. 4.2 rating).
 
 ## AI Disclosure
 
