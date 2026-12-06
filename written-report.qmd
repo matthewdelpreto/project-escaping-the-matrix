@@ -41,13 +41,9 @@ We foresee our potential audience being AirBnB hosts, though we think the findin
 
 This question is certainly not new; many researchers have conducted modeling using various methods to try to answer this question. For example, [this study](https://link.springer.com/article/10.1007/s10287-024-00511-4) examined listings in the Netherlands, and [this one](https://www.mdpi.com/2071-1050/9/9/1635) looked at ones in Nashville. In fact, this sort of analysis has even been conducted in [NYC](https://www.researchgate.net/publication/388827964_What_Factors_Influence_the_Price_of_Airbnb_Listings_in_New_York_City/). While some of these studies used linear regression models in combination with other approaches, we generally found that these studies emphasized the importance of location (among those that included it), along with factors related to the size of the unit (bedrooms, bathrooms, # of people a listing can accomodate), and review.
 
-However, in these studies, we found limitations that led us to conclude that our analysis could still be useful. First, the previous analysis conducted in NYC used data from 2019, before the city implemented a ban on rental properties that reduced the number of AirBnB listings by [more than 90%](https://www.wsj.com/real-estate/luxury-homes/the-holdouts-working-around-new-york-citys-airbnb-crackdown-e5eb27bd). We think that our study will provide an interesting point of reference on how this ban may have impacted the importance of various predictors. The other studies, meanwhile, failed to include room type as a predictor, instead defaulting to using the number of people a listing could accomodate along with the number of bedrooms/bathrooms as a proxy. However, our analysis demonstrates that this room type variable actually appears to be a statistically significant predictor. Further discussion on both of these factors is included in the discussion section.
+However, in these studies, we found limitations that led us to conclude that our analysis could still be useful. First, the previous analysis conducted in NYC used data from 2019, before the city implemented a ban on rental properties that reduced the number of AirBnB listings by [more than 90%](https://www.wsj.com/real-estate/luxury-homes/the-holdouts-working-around-new-york-citys-airbnb-crackdown-e5eb27bd). We think that our study will provide an interesting point of reference on how this ban may have impacted the importance of various predictors. The other studies, meanwhile, used different data sources and a different set of predictors (e.g. using the number of people a listing could accomodate along with the number of bedrooms/bathrooms as a proxy for room type). We wanted the freedom to use the full set of predictors that our dataset included. Further discussion on both of these factors is included in the discussion section.
 
-## Exploratory Data Analysis
-
-*Predictors: Minimum Nights, Room Type, Borough, Accommodates, Bedrooms, Price*
-
-*Response: Price*
+## Selected Exploratory Data Analysis
 
 ### Univariate
 
@@ -147,44 +143,31 @@ bedrooms <- listings_clean |>
 
 (availability + minimum_nights + room_type + bedrooms) + 
   plot_layout(ncol = 2, axis_titles = "collect")
+```
+First, availability varies considerably across listings. A substantial group has zero available days, while another large group has availability for most of the year. Listings with intermediate availability are distributed across the range, suggesting differences in booking activity, host availability settings, or rental strategies. The distribution may be influenced by both actual reservations and hosts who block dates on their calendars.
 
+Next, we look at minimum nights and find that the distribution shows a striking concentration of listings requiring a 30-night minimum stay, while many other listings require only one to three nights. This suggests that the dataset includes both short-term rentals and properties intended for longer stays. The large spike at 30 nights may reflect monthly rental arrangements or platform-specific booking policies and warrants further investigation.
+
+Our analyis of room type showed us that entire homes or apartments are the most common listing type, followed by private rooms. Hotel rooms and shared rooms represent only a small proportion of the market. This suggests that travelers can find both independent accommodations and private rooms within shared properties, while alternative accommodation types are comparatively uncommon.
+
+Finally, bedrooms: The most listings have one bedroom, followed by two bedrooms. The number of listings decreases substantially as bedroom count increases, creating a right-skewed distribution. Listings with five or more bedrooms are relatively uncommon, suggesting that the market primarily consists of smaller accommodations.
+
+
+Next, we look at geographic distribution (by bourough), along with capacity and prices:
+```{r}
 (bourough + capacity + booking_prices) + 
   plot_layout(ncol = 2, axis_titles = "collect")
 ```
 
-**Visualizations Summary Statistics:**
+We find that Manhattan has the most listings, followed by Brooklyn, Queens, the Bronx, then Staten Island. Manhattan and Brooklyn account for the largest share of listings, indicating that Airbnb accommodations are concentrated in these two boroughs. Staten Island and the Bronx have considerably fewer listings, suggesting a less extensive presence in those areas.
 
-Availability Over Next Year: Availability varies considerably across listings. A substantial group has zero available days, while another large group has availability for most of the year. Listings with intermediate availability are distributed across the range, suggesting differences in booking activity, host availability settings, or rental strategies. The distribution may be influenced by both actual reservations and hosts who block dates on their calendars.
+Most listings accommodate two guests, but one- and four-guest capacities also appear frequently. The distribution becomes much less common at higher capacities, although a small number of listings accommodate larger groups. This suggests that the market primarily serves individuals, couples, and small groups.
 
-Price: Listing prices are strongly right-skewed, with most listings concentrated at lower price points and fewer listings at higher prices. The highest frequency appears around \$50–\$100, and listing counts generally decline as prices increase. A small number of listings approach \$1,000, indicating a long upper tail that may reflect luxury accommodations or potential outliers. *Note – in this dataset, price is for the next available check-in date, which varies across listings. Thus, this should be interpreted with caution.*
-
-Minimum Nights: The distribution shows a striking concentration of listings requiring a 30-night minimum stay, while many other listings require only one to three nights. This suggests that the dataset includes both short-term rentals and properties intended for longer stays. The large spike at 30 nights may reflect monthly rental arrangements or platform-specific booking policies and warrants further investigation.
-
-Bedrooms: The most listings have one bedroom, followed by two bedrooms. The number of listings decreases substantially as bedroom count increases, creating a right-skewed distribution. Listings with five or more bedrooms are relatively uncommon, suggesting that the market primarily consists of smaller accommodations.
-
-Accommodates: The most listings accommodate two guests, with one- and four-guest capacities also appearing frequently. The distribution becomes much less common at higher capacities, although a small number of listings accommodate larger groups. This suggests that the market primarily serves individuals, couples, and small groups.
-
-Room Type: Entire homes or apartments are the most common listing type, followed by private rooms. Hotel rooms and shared rooms represent only a small proportion of the market. This suggests that travelers can find both independent accommodations and private rooms within shared properties, while alternative accommodation types are comparatively uncommon.
-
-Borough: Manhattan has the most listings, followed by Brooklyn, Queens, the Bronx, and Staten Island. Manhattan and Brooklyn account for the largest share of listings, indicating that Airbnb accommodations are concentrated in these two boroughs. Staten Island and the Bronx have considerably fewer listings, suggesting a less extensive presence in those areas.
-
-**EDA Summary Statistics:**
-
-Availability Over Next Year: Availability has a mean of approximately 186 days and a median of 207 days, suggesting that a typical listing is available for a substantial portion of the year. The standard deviation of approximately 139 days indicates considerable variation in availability across listings. Availability ranges from 0 to 365 days, including listings that are never available during the year and listings available year-round.
-
-Price: The mean is \$222.66, compared with a median of \$169.75. The large maximum of \$999.69 and the relatively large SD of \$177.02 suggest a right-skewed distribution, with some expensive listings pulling the mean upward. The IQR of \$191.39 also indicates substantial variability in prices.
-
-Minimum Nights: The mean is 26.89 nights, while the median is 30 nights. The maximum is 1,124 nights, suggesting potentially extreme values or unusual listing policies. The SD of 27.48 indicates considerable variability, although the IQR of 0 suggests that the middle 50% of listings have the same minimum-night requirement.
-
-Bedrooms: The mean is 2.86 bedrooms, while the median is 2. The maximum is 16 bedrooms, which could indicate unusually large properties or potential outliers. The mean exceeding the median suggests possible right skew, which the barplot (acting as a histogram) confirms.
-
-Accommodates: The mean is 1.57 guests, compared with a median of 1. The maximum is 19 guests, suggesting some listings have much greater capacity than typical listings. The SD of 0.92 and IQR of 1 indicate that most listings accommodate relatively few guests.
-
-Room Type: Entire homes/apartments make up approximately 55.5% of listings, making them the most common room type. Private rooms account for approximately 42.0%, so these two categories overwhelmingly dominate the dataset. Hotel rooms and shared rooms are relatively uncommon, together accounting for only about 2.4% of listings. This suggests that comparisons between room types may be driven primarily by entire homes/apartments and private rooms. The smaller categories may have less data available for reliable comparisons.
-
-Borough: Manhattan contains the largest proportion of listings, at approximately 45.3%, followed by Brooklyn at 34.9%. Together, Manhattan and Brooklyn account for approximately 80.2% of the listings. Queens represents about 15.5%, while the Bronx and Staten Island have much smaller shares. The dataset is therefore geographically concentrated in Manhattan and Brooklyn. This is important when interpreting overall prices or other listing characteristics, because the results may disproportionately reflect these two boroughs.
+Listing prices are strongly right-skewed, with most listings concentrated at lower price points and fewer listings at higher prices. The highest frequency appears around \$50–\$100, and listing counts generally decline as prices increase. A small number of listings approach \$1,000, indicating a long upper tail that may reflect luxury accommodations or potential outliers. *Note – in this dataset, price is for the next available check-in date, which varies across listings. This creates some limitations  that we will further explain in the discussion section.*
 
 ### Bivariate
+
+Given our findings in the univariate section, along with our selection of price as the response, we chose to further investigate how price might vary by borough, room type, and nightly price.
 
 ```{r}
 price_borough <- listings_clean |>
@@ -237,82 +220,15 @@ price_borough + price_room + capacity_price +
   plot_layout(ncol = 2, axis_titles = "collect")
 ```
 
-**Visualizations Summary Statistics:**
+We found that nightly prices differ considerably across New York City's boroughs, with Manhattan having the highest median price at approximately \$230, followed by Brooklyn at around \$150. The Bronx, Queens, and Staten Island have lower median prices, generally ranging from approximately \$100 to \$120. Manhattan also shows the greatest variability in prices, with a wider IQR than the other boroughs. All boroughs contain relatively expensive outliers. This suggests that, while location is generally associated with price, considerable variation still exists within each borough.
 
-Nightly Price by Borough: Nightly prices differ considerably across New York City's boroughs, with Manhattan having the highest median price at approximately \$230, followed by Brooklyn at around \$150. The Bronx, Queens, and Staten Island have lower median prices, generally ranging from approximately \$100 to \$120. Manhattan also shows the greatest variability in prices, with a wider IQR than the other boroughs. All boroughs contain relatively expensive outliers. This suggests that, while location is generally associated with price, considerable variation still exists within each borough.
+When we look at room type, we find substantial variations in price. Hotel rooms have the highest median price at approximately \$400, followed by entire homes/apartments at around \$215. Private rooms have a lower median price of approximately \$100, while shared rooms have the lowest median at around \$50. Hotel rooms and entire homes/apartments also show relatively wide price distributions, suggesting greater variation in pricing. This visualization shows that room type may be an important characteristic associated with nightly price, with more private accommodations generally drawing higher prices.
 
-Nightly Price by Room Type: Nightly prices vary substantially across room types. Hotel rooms have the highest median price at approximately \$400, followed by entire homes/apartments at around \$215. Private rooms have a lower median price of approximately \$100, while shared rooms have the lowest median at around \$50. Hotel rooms and entire homes/apartments also show relatively wide price distributions, suggesting greater variation in pricing. This visualization shows that room type may be an important characteristic associated with nightly price, with more private accommodations generally drawing higher prices.
-
-Guest Capacity vs. Nightly Price: The scatterplot shows a positive relationship between guest capacity and nightly price, with the fitted regression line increasing as the number of guests rises. This suggests that listings accommodating larger groups generally tend to be more expensive. However, considerable variation exists at each guest capacity, with some smaller listings priced relatively high and some larger listings priced relatively low. This indicates that guest capacity may be associated with price.
-
-Nightly Price by Borough
-
-```{r}
-#| label: bivariate-eda-4
-
-listings_clean |>
-  filter(!is.na(neighbourhood_group_cleansed), !is.na(price)) |>
-  group_by(neighbourhood_group_cleansed) |>
-  summarise(
-    count = n(),
-    mean = mean(price),
-    median = median(price),
-    sd = sd(price),
-    iqr = IQR(price)
-  ) |>
-  kable()
-```
-
-Nightly Price by Room Type
-
-```{r}
-#| label: bivariate-eda-5
-
-listings_clean |>
-  filter(!is.na(room_type), !is.na(price)) |>
-  group_by(room_type) |>
-  summarise(
-    count = n(),
-    mean = mean(price),
-    median = median(price),
-    sd = sd(price),
-    iqr = IQR(price)
-  ) |>
-  kable()
-```
-
-Guest Capacity vs. Nightly Price
-
-```{r}
-#| label: bivariate-eda-6
-
-listings_clean |>
-  filter(!is.na(accommodates), !is.na(price)) |>
-  group_by(accommodates) |>
-  summarise(
-    count = n(),
-    mean = mean(price),
-    median = median(price),
-    sd = sd(price),
-    iqr = IQR(price)
-  ) |>
-  kable(digits = 2)
-
-```
-
-**EDA Summary Statistics:**
-
-Nightly Price by Borough: Manhattan has the highest mean nightly price at approximately \$283, followed by Brooklyn at \$194. The Bronx and Staten Island have the lowest means at around \$131 and \$134, respectively. Manhattan also has the largest IQR of \$233, suggesting greater variation in prices.
-
-Nightly Price by Room Type: Hotel rooms have the highest mean nightly price at approximately \$445, followed by entire homes/apartments at \$270. Private rooms and shared rooms have lower means of \$157 and \$125, respectively. Hotel rooms also have the largest IQR of \$313, suggesting greater price variation.
-
-Guest Capacity vs. Nightly Price: Mean nightly price generally increases with guest capacity, from approximately \$93 for one guest to \$446 for eight guests. The standard deviation and IQR also tend to increase, suggesting that larger accommodations have greater variation in nightly prices.
+Finally, guest capacity has a positive relationship with nightly price; the fitted regression line increases as the number of guests rises. This suggests that listings accommodating larger groups generally tend to be more expensive. However, considerable variation exists at each guest capacity, with some smaller listings priced relatively high and some larger listings priced relatively low. This indicates that guest capacity may be associated with price.
 
 ### Interaction
 
-Given that our dataset only natively includes one categorical variable (room_type), we will use that as the categorical variable for this section.
-
-We look back at the relationship between Price and Availability with the added interaction with Room Type.
+Given that our dataset only natively includes one categorical variable (room_type), we will use that as the categorical variable for this section. Specifically, we wanted to look at the relationship between price and availability with the added interaction with room type to see if there appears to be an interaction effect. We were especially interested in this relationship because the other papers we saw during the literature review did not include room type at all. 
 
 ```{r}
 #| label: interaction 2
@@ -333,11 +249,11 @@ Here, we see that more expensive whole homes are, on average, more available as 
 
 # Methodology
 
-To build the model, we started with a group of 7 predictors we selected as being possibly associated with price, including availability over the next 365 days, minimum nights required, number of bedrooms, room type, borough, number of accommodates, and review score. We applied a log-transform on price, the response variable, as its distribution is heavily right-skewed. Using these predictors as the baseline, we used a backward elimination procedure to select the best model using $\text{adjusted} \space R^2$ as the performance metric. This procedure involves removing one predictor one a time, checking if the $\text{adjusted} \space R^2$ increases, and then repeating the procedure with a smaller set of predictors until we arrive at the model with the highest $\text{adjusted} \space R^2$. Using this procedure, we arrived at the model with 6 predictors, including availability over the next 365 days, minimum nights required, room type, borough, number of accommodates, and review score, only missing number of bedrooms.
+To build the model, we started with a group of 7 predictors we selected as being possibly associated with price, including availability over the next 365 days, minimum nights required, number of bedrooms, room type, borough, number of accommodates, and review score. We applied a log-transform on price, the response variable, as its distribution is heavily right-skewed. Using these predictors as the baseline, we used a backward elimination procedure to select the best model using $\text{adjusted} \space R^2$ as the performance metric. This procedure involves removing predictors one a time, checking if the $\text{adjusted} \space R^2$ increases, and then repeating the procedure with a smaller set of predictors until we arrive at the model with the highest $\text{adjusted} \space R^2$. Using this procedure, we arrived at the model with 6 predictors, including availability over the next 365 days, minimum nights required, room type, borough, number of accommodates, and review score, only missing number of bedrooms.
 
 We then explored interaction effects. We thought it'd be interesting to study the interaction of variables that relate to the room itself and room type, as they may overall describe the room's features well. Therefore, we studied different combinations of interaction effects of number of accommodates, minimum nights, and availability over the next year to find the highest $\text{adjusted} \space R^2$. We arrived at the model that includes an interaction between number of accommodates and room type and minimum nights and room type. This best model has an $R^2$ value of 0.584, meaning about 58.4% of the variability in price is explained by this set of predictors.
 
-We did not feel the need to explore future interaction effects in an effort to keep our model's number of predictors not over-inflated.
+We did not feel the need to explore further interaction effects for two reasons: 1) we wanted interaction effects to have a clear rationale for why it might matter (e.g. if you are booking a shared room, capacity might not matter as much since you're likely not with a large group), and 2) we wanted to make sure we didn't over-inflate the number of predictors in our model.
 
 ```{r}
 #| label: initial-modeling
@@ -451,6 +367,9 @@ The number of accommodates and review score are also significant factors in dete
 
 Furthermore, the interaction between number of accommodates and room type is interesting to explore. They all do not change the coefficient of `accommodates` too significantly, except for a shared room, where its multiplicative factor changes from 1.13 to 1.35. Because the number of accommodates is also not growing to be an extremely large value, a coefficient value of 0.06 (the interaction with private rooms) is not exceptionally significant, but still interesting to note.
 
+# Discussion/Conclusion
+
+
 ## AI Disclosure
 
 We used ChatGPT/LLMs to:
@@ -466,6 +385,86 @@ We used ChatGPT/LLMs to:
 \pagebreak
 
 # Appendix A: Additional EDA
+
+**EDA Summary Statistics:**
+
+Availability Over Next Year: Availability has a mean of approximately 186 days and a median of 207 days, suggesting that a typical listing is available for a substantial portion of the year. The standard deviation of approximately 139 days indicates considerable variation in availability across listings. Availability ranges from 0 to 365 days, including listings that are never available during the year and listings available year-round.
+
+Price: The mean is \$222.66, compared with a median of \$169.75. The large maximum of \$999.69 and the relatively large SD of \$177.02 suggest a right-skewed distribution, with some expensive listings pulling the mean upward. The IQR of \$191.39 also indicates substantial variability in prices.
+
+Minimum Nights: The mean is 26.89 nights, while the median is 30 nights. The maximum is 1,124 nights, suggesting potentially extreme values or unusual listing policies. The SD of 27.48 indicates considerable variability, although the IQR of 0 suggests that the middle 50% of listings have the same minimum-night requirement.
+
+Bedrooms: The mean is 2.86 bedrooms, while the median is 2. The maximum is 16 bedrooms, which could indicate unusually large properties or potential outliers. The mean exceeding the median suggests possible right skew, which the barplot (acting as a histogram) confirms.
+
+Accommodates: The mean is 1.57 guests, compared with a median of 1. The maximum is 19 guests, suggesting some listings have much greater capacity than typical listings. The SD of 0.92 and IQR of 1 indicate that most listings accommodate relatively few guests.
+
+Room Type: Entire homes/apartments make up approximately 55.5% of listings, making them the most common room type. Private rooms account for approximately 42.0%, so these two categories overwhelmingly dominate the dataset. Hotel rooms and shared rooms are relatively uncommon, together accounting for only about 2.4% of listings. This suggests that comparisons between room types may be driven primarily by entire homes/apartments and private rooms. The smaller categories may have less data available for reliable comparisons.
+
+Borough: Manhattan contains the largest proportion of listings, at approximately 45.3%, followed by Brooklyn at 34.9%. Together, Manhattan and Brooklyn account for approximately 80.2% of the listings. Queens represents about 15.5%, while the Bronx and Staten Island have much smaller shares. The dataset is therefore geographically concentrated in Manhattan and Brooklyn. This is important when interpreting overall prices or other listing characteristics, because the results may disproportionately reflect these two boroughs.
+
+Nightly Price by Borough
+
+```{r}
+#| label: bivariate-eda-4
+
+listings_clean |>
+  filter(!is.na(neighbourhood_group_cleansed), !is.na(price)) |>
+  group_by(neighbourhood_group_cleansed) |>
+  summarise(
+    count = n(),
+    mean = mean(price),
+    median = median(price),
+    sd = sd(price),
+    iqr = IQR(price)
+  ) |>
+  kable()
+```
+
+Nightly Price by Room Type
+
+```{r}
+#| label: bivariate-eda-5
+
+listings_clean |>
+  filter(!is.na(room_type), !is.na(price)) |>
+  group_by(room_type) |>
+  summarise(
+    count = n(),
+    mean = mean(price),
+    median = median(price),
+    sd = sd(price),
+    iqr = IQR(price)
+  ) |>
+  kable()
+```
+
+Guest Capacity vs. Nightly Price
+
+```{r}
+#| label: bivariate-eda-6
+
+listings_clean |>
+  filter(!is.na(accommodates), !is.na(price)) |>
+  group_by(accommodates) |>
+  summarise(
+    count = n(),
+    mean = mean(price),
+    median = median(price),
+    sd = sd(price),
+    iqr = IQR(price)
+  ) |>
+  kable(digits = 2)
+
+```
+
+**EDA Summary Statistics:**
+
+Nightly Price by Borough: Manhattan has the highest mean nightly price at approximately \$283, followed by Brooklyn at \$194. The Bronx and Staten Island have the lowest means at around \$131 and \$134, respectively. Manhattan also has the largest IQR of \$233, suggesting greater variation in prices.
+
+Nightly Price by Room Type: Hotel rooms have the highest mean nightly price at approximately \$445, followed by entire homes/apartments at \$270. Private rooms and shared rooms have lower means of \$157 and \$125, respectively. Hotel rooms also have the largest IQR of \$313, suggesting greater price variation.
+
+Guest Capacity vs. Nightly Price: Mean nightly price generally increases with guest capacity, from approximately \$93 for one guest to \$446 for eight guests. The standard deviation and IQR also tend to increase, suggesting that larger accommodations have greater variation in nightly prices.
+
 
 *Availability Over Next Year*
 
