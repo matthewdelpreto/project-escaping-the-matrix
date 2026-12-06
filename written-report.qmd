@@ -1,7 +1,7 @@
 ---
 title: "AirBnB"
 author: "Escaping the Matrix: Alex Chu, Eli Coustan, Matthew Del Preto"
-date: "11/30/2026"
+date: "12/06/2026"
 format: pdf
 execute: 
   warning: false
@@ -29,29 +29,25 @@ listings <- read_csv("data/AirBnB/listings.csv")
 
 # Introduction
 
-***Research Question:** What characteristics of Airbnb listings are associated with higher prices in New York City?*
+***Research Question:** What characteristics of AirBnB listings are associated with higher prices in New York City?*
 
-In this project, we aim to investigate the relationship between certain characteristics of Airbnb listings and their corresponding occupancy rates (as measured through availability for the next year). We thought this would be interesting to explore, especially in a large, busy, and expensive city like New York.
+In this project, we aim to investigate the relationship between certain characteristics of AirBnB listings and their corresponding occupancy rates (as measured through availability for the next year). We thought this would be interesting to explore, especially in a large, busy, and expensive city like New York.
 
-From our own travels, we know that there are many different factors that may influence which Airbnbs are desirable and which are not, but we do not understand exactly what correlates with some properties getting booked more often than others. We also wanted to put ourselves in the shoes of Airbnb hosts and better understand what goes into creating a compelling listing and competing with other hosts.
+From our own travels, we know that there are many different factors that may influence which properties are desirable and which are not, but we do not understand exactly which factors may correlate with some properties getting booked more often than others. We also wanted to put ourselves in the shoes of AirBnB hosts and better understand what goes into creating a potentially compelling listing and competing with other hosts.
 
-We foresee our potential audience being Airbnb hosts, travelers, and Airbnb itself. Hosts may use the analysis to better understand how the Airbnb market works in New York City, what characteristics guests may be more interested in and how their listing compares to others in the same area. Travelers may also find the analysis useful for understanding what factors contribute to booking rates and whether a listing is a "rare find" compared to similar options. Airbnb itself may also find the analysis useful for understanding patterns across listings and locations.
+We foresee our potential audience being AirBnB hosts, though we think the findings could have some utility for travelers and AirBnB itself. Hosts may use the analysis to better understand how the AirBnB market works in New York City, what characteristics guests may be more interested in and how their listing compares to others in the same area. Travelers may also find the analysis useful for understanding what factors contribute to booking rates and whether a listing is a "rare find" compared to similar options. AirBnB itself may also find the analysis useful for understanding patterns across listings and locations.
 
-# Exploratory Data Analysis
+## Literature Review
 
-## Data Description
+This question is certainly not new; many researchers have conducted modeling using various methods to try to answer this question. For example, [this study](https://link.springer.com/article/10.1007/s10287-024-00511-4) examined listings in the Netherlands, and [this one](https://www.mdpi.com/2071-1050/9/9/1635) looked at ones in Nashville. In fact, this sort of analysis has even been conducted in [NYC](https://www.researchgate.net/publication/388827964_What_Factors_Influence_the_Price_of_Airbnb_Listings_in_New_York_City/). While some of these studies used linear regression models in combination with other approaches, we generally found that these studies emphasized the importance of location (among those that included it), along with factors related to the size of the unit (bedrooms, bathrooms, # of people a listing can accomodate), and review.
 
-We got the dataset from Inside Airbnb (<https://insideairbnb.com/get-the-data/>), which is an independent project that provides Airbnb data from various cities around the globe. The specific dataset we downloaded contained details about listings from New York City.
+However, in these studies, we found limitations that led us to conclude that our analysis could still be useful. First, the previous analysis conducted in NYC used data from 2019, before the city implemented a ban on rental properties that reduced the number of AirBnB listings by [more than 90%](https://www.wsj.com/real-estate/luxury-homes/the-holdouts-working-around-new-york-citys-airbnb-crackdown-e5eb27bd). We think that our study will provide an interesting point of reference on how this ban may have impacted the importance of various predictors. The other studies, meanwhile, failed to include room type as a predictor, instead defaulting to using the number of people a listing could accomodate along with the number of bedrooms/bathrooms as a proxy. However, our analysis demonstrates that this room type variable actually appears to be a statistically significant predictor. Further discussion on both of these factors is included in the discussion section.
 
-This specific dataset was released/updated on June 14, 2026. According to the site, the data is sourced from publicly available information on Airbnb's website. The document's methodology for New York City's data describes searching Airbnb's website for listings and visiting individual listing pages to collect information about each listing.
+## Exploratory Data Analysis
 
-As for the data itself, the dataset contains information about listings in New York City. There are columns for different observations (both numerical and categorical), including price, property and room type, borough/neighborhood, number of bedrooms and bathrooms, number of guests accommodated, host superhost status, number of reviews, and review scores, etc..
+*Predictors: Minimum Nights, Room Type, Borough, Accommodates, Bedrooms, Price*
 
-## Data Analysis
-
-*Potential Predictors: Minimum Nights, Room Type, Borough, Accommodates, Bedrooms, Price*
-
-*Potential Response: Upcoming Availability, Price*
+*Response: Price*
 
 ### Univariate
 
