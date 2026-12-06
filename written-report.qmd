@@ -376,17 +376,21 @@ Furthermore, the interaction between number of accommodates and room type is int
 
 # Discussion/Conclusion
 
-## AI Disclosure
+Outline:
+- brief overview of conclusions (alex?)
+- comparison to other model (eli)
+- future work (eli)
+- something profound? (eli)
 
-We used ChatGPT/LLMs to:
+# AI Disclosure
 
-- help correct mistakes and syntax error in code,
+- We asked it clarifying questions to better understand a concept.
 
-- refresh ourselves on how to write certain lines of code (parameters for geom_smooth, geom_point, etc),
+- We asked it to help write code to complete a part of the project.
 
-- help analyze or clarify patterns in EDA and visualization when graphs or tables were not super clear, and
+- We gave it our code and asked it to help us fix it.
 
-- figure out factor levels and groupings in the bivariate visualization for minimum nights.
+- We asked it about an error or why code would do something we didn’t want.
 
 \pagebreak
 
