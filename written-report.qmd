@@ -166,7 +166,7 @@ Most listings accommodate two guests, but one- and four-guest capacities also ap
 
 Listing prices are strongly right-skewed, with most listings concentrated at lower price points and fewer listings at higher prices. The highest frequency appears around \$50–\$100, and listing counts generally decline as prices increase. A small number of listings approach \$1,000, indicating a long upper tail that may reflect luxury accommodations or potential outliers. *Note – in this dataset, price is for the next available check-in date, which varies across listings. This creates some limitations that we will further explain in the discussion section.*
 
-### Bivariate
+### Multivariate
 
 Given our findings in the univariate section, along with our selection of price as the response, we chose to further investigate how price might vary by borough, room type, and nightly price.
 
@@ -232,21 +232,25 @@ Finally, guest capacity has a positive relationship with nightly price; the fitt
 Given that our dataset only natively includes one categorical variable (room_type), we will use that as the categorical variable for this section. Specifically, we wanted to look at the relationship between price and availability with the added interaction with room type to see if there appears to be an interaction effect. We were especially interested in this relationship because the other papers we saw during the literature review did not include room type at all.
 
 ```{r}
-#| label: interaction 2
+#| label: interaction-room-1
+#| fig-width: 5
+#| fig-height: 3
+#| fig-align: center 
+
 listings_clean |>
-  ggplot(aes(x = price, y = availability_365, color = room_type)) + 
+  ggplot(aes(x = accommodates, y = price, color = room_type)) + 
   geom_point(size = .5, alpha = .3) +
   geom_smooth(method = "lm", se = FALSE) +
   labs(
-      title = "Price vs. Availability & Room Type",
-      x = "Price ($)",
-      y = "Number of Days Available Over Next Year",
+      title = "Price vs. Accommodates & Room Type",
+      x = "Number of Accomodates",
+      y = "Price ($)",
       color = "Room Type"
   ) +
   theme_bw()
 ```
 
-Here, we see that more expensive whole homes are, on average, more available as price increases. Meanwhile, more expensive shared rooms appear to have less availability as price increases while hotel rooms and private rooms show essentially no difference in availability based on price.
+Here, we see that the slopes vary for each additional accommodate permitted when separated by room type. This suggests a potential interaction between room type and number of accommodates. We would also like to explore other interactions with room-related characteristics, such as minimum nights or availability.
 
 # Methodology
 
@@ -320,7 +324,7 @@ fit_sample <- augment(price_fit_1) |>
   slice_sample(n = 1000)
 
 ggplot(fit_sample, aes(x = .fitted, y = .resid)) +
-  geom_point()
+  geom_point(size = 0.2)
          
 ```
 
@@ -337,7 +341,7 @@ augment(price_fit_1) |>
   kable()
 ```
 
-There are no observations with a Cook's Distance above 0.5, so there are no points with concerning influence.
+There are no observations with a Cook's Distance above 1, so there are no points with concerning influence. There are 3 points with a Cook's distance above 0.5, however, due to the size of our dataset, we do not believe these have concerning influence.
 
 We can also check for multicollinearity using the variance inflation factor.
 
