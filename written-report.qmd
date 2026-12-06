@@ -302,7 +302,7 @@ For entire homes or apartments, each additional guest a listing can accommodate 
 
 Overall, our results suggest that listings with more available days, larger guest capacities, and higher review scores tend to have higher nightly prices, while entire homes or apartments with longer minimum stay requirements tend to have lower nightly prices.
 
-**Model Conditions and Diagnostics**
+### **Model Conditions and Diagnostics**
 
 After building the model, we must check model conditions for the predictors and response.
 
@@ -310,6 +310,9 @@ To check linearity and equal variance, we create a plot of residuals versus fitt
 
 ```{r}
 #| label: check linearity and equal variance
+#| fig-width: 3
+#| fig-height: 2
+#| fig-align: center
 
 set.seed(1234)
 
@@ -332,7 +335,6 @@ augment(price_fit_1) |>
   filter(.cooksd > 0.5) |>
   select(.cooksd) |>
   kable()
-
 ```
 
 There are no observations with a Cook's Distance above 0.5, so there are no points with concerning influence.
