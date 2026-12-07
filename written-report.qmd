@@ -29,7 +29,9 @@ listings <- read_csv("data/listings.csv")
 
 # Introduction
 
-In this project, we aim to investigate the relationship between certain characteristics of AirBnB listings and their corresponding occupancy rates (as measured through availability for the next year). We thought this would be interesting to explore, especially in a large, busy, and expensive city like New York.
+*What characteristics of AirBnB listings are associated with higher prices in New York City?*
+
+In this project, we aim to investigate the relationship between certain characteristics of AirBnB listings and their corresponding nightly prices. We thought this would be interesting to explore, especially in a large, busy, and expensive city like New York.
 
 From our own travels, we know that there are many different factors that may influence which properties are desirable and which are not, but we do not understand exactly which factors may correlate with some properties getting booked more often than others. We also wanted to put ourselves in the shoes of AirBnB hosts and better understand what goes into creating a potentially compelling listing and competing with other hosts.
 
@@ -415,6 +417,8 @@ In the future, we think there is room to further investigate how other measures 
 - We gave it our code and asked it to help us fix it.
 
 - We asked it about an error or why code would do something we didn’t want.
+
+- We asked it to review our final report to find potential errors or typos.
 
 # Appendix B: Additional EDA
 
