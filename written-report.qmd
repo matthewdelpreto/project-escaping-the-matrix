@@ -332,8 +332,6 @@ Guest capacity and review scores both have positive coefficients, with 95% confi
 
 For entire homes or apartments, each additional guest a listing can accommodate is associated with about a 12.4% increase in predicted nightly price. Similarly, a one-point increase in review score is associated with about a 14.3% increase in predicted nightly price, holding all other predictors constant.
 
-Overall, our results suggest that listings with more available days, larger guest capacities, and higher review scores tend to have higher nightly prices, while entire homes or apartments with longer minimum stay requirements tend to have lower nightly prices.
-
 ### **Model Conditions and Diagnostics**
 
 After building the model, we must check model conditions for the predictors and response.
@@ -372,13 +370,6 @@ augment(price_fit_1) |>
 There are no observations with a Cook's Distance above 1, so there are no points with concerning influence. There are 3 points with a Cook's distance above 0.5, however, due to the size of our dataset, we do not believe these have concerning influence.
 
 We can also check for multicollinearity using the variance inflation factor.
-
-```{r}
-#| label: check VIF
-
-vif(price_fit_1) |>
-  kable(digits = 3)
-```
 
 The boroughs seem to have some level of multicollinearity, having VIF values above 5. However, none are above 10, so we do not have concerning multicollinearity.
 
@@ -425,6 +416,7 @@ We thought that it would be interesting to briefly compare how the model created
 | `bedrooms`     |     10.6048 |
 | `beds`         |     -1.1402 |
 | `distance`     |     -7.0030 |
+
 : Regression Coefficients (2022 Paper Based on 2019 Listings)
 
 *Their measure of location involved conversions of degrees into radians to calculate a distance in km.*
@@ -433,7 +425,7 @@ Their model predicts price, not log(price). We found this interesting, because w
 
 ## Future Work
 
-In the future, we think there is room to further investigate how other measures of unit cost—such as average price or estimated yearly revenue—could potentially be more useful response variables. We also would suggest that other researchers investigate if measures of location other than latitude and longitude would be able to better account for this variation. 
+In the future, we think there is room to further investigate how other measures of unit cost—such as average price or estimated yearly revenue—could potentially be more useful response variables. We also would suggest that other researchers investigate if measures of location other than latitude and longitude would be able to better account for this variation.
 
 # AI Disclosure
 
