@@ -262,7 +262,6 @@ We did not feel the need to explore further interaction effects for two reasons:
 
 Finally, in response to feedback from our presentation, we tried replacing the bourough (neighborhood group) with an adjusted version of latitude and longitude (based on an offset from Times Square, as that was the approach taken by the other NYC paper cited above). This led to a lower $\text{adjusted} \space R^2$ value, so we chose to stick with our existing model.
 
-
 ```{r}
 #| label: initial-modeling
 
@@ -299,7 +298,9 @@ tibble(
 ) |> 
   kable(digits = 3)
 ```
-Final Model: 
+
+Final Model:
+
 ```{r}
 tidy(price_fit_1, conf.int = TRUE) |>
   kable(digits = 5)
@@ -403,8 +404,11 @@ Furthermore, the interaction between number of accommodates and room type is int
 
 # Discussion/Conclusion
 
-Outline:
-- brief overview of conclusions (alex?)
+Our analysis found that predictors such as borough, room type, guest capacity, review scores, minimum stay requirements, and availability are all useful in predicting Airbnb nightly prices in New York City. Our final model explained approximately 58.4% of the variation in log-transformed nightly prices. We found that listings in Manhattan and Brooklyn tend to have higher nightly prices than those in the Bronx. Additionally, listings with larger guest capacities and higher review scores tend to be more expensive.
+
+Through hypothesis testing, we found statistically significant relationships between all four numerical predictors (availability, minimum stay requirements, guest capacity, and review scores) and nightly price. We also found that how guest capacity and minimum stay requirements relate to nightly price depends on room type.
+
+Our findings help explain why Airbnb prices differ across New York City. Hosts can use these results to compare their listings with similar properties and make more informed pricing decisions. Travelers can also use these findings to better understand why certain locations and room types are more expensive than others. However, our model does not explain all the differences in nightly prices, suggesting that other factors may also play a role.
 
 ## Limitations
 
@@ -414,13 +418,13 @@ Next, we want to discuss some of the limitations of our model and dataset. The l
 
 We thought that it would be interesting to briefly compare how the model created in the other research paper compares to ours. Here are the coefficients of the paper's linear model:
 
-| Variable | Coefficient |
-|:---|---:|
-| `accommodates` | 27.7654 |
-| `bathrooms` | 19.4507 |
-| `bedrooms` | 10.6048 |
-| `beds` | -1.1402 |
-| `distance` | -7.0030 |
+| Variable       | Coefficient |
+|:---------------|------------:|
+| `accommodates` |     27.7654 |
+| `bathrooms`    |     19.4507 |
+| `bedrooms`     |     10.6048 |
+| `beds`         |     -1.1402 |
+| `distance`     |     -7.0030 |
 
 : Regression Coefficients (2022 Paper)
 
@@ -442,7 +446,6 @@ data_2019 |>
   theme_bw()
 
 ```
-
 
 - future work (eli)
 - something profound? (eli)
