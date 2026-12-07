@@ -39,9 +39,11 @@ We foresee our potential audience being AirBnB hosts, though we think the findin
 
 This question is certainly not new; many researchers have conducted modeling using various methods to try to answer this question. For example, [this study](https://link.springer.com/article/10.1007/s10287-024-00511-4) examined listings in the Netherlands, and [this one](https://www.mdpi.com/2071-1050/9/9/1635) looked at ones in Nashville. In fact, this sort of analysis has even been conducted in [NYC](https://www.researchgate.net/publication/388827964_What_Factors_Influence_the_Price_of_Airbnb_Listings_in_New_York_City/). While some of these studies used linear regression models in combination with other approaches, we generally found that these studies emphasized the importance of location (among those that included it), along with factors related to the size of the unit (bedrooms, bathrooms, \# of people a listing can accommodate), and review.
 
-However, in these studies, we found limitations that led us to conclude that our analysis could still be useful. First, the previous analysis conducted in NYC used data from 2019, before the city implemented a ban on rental properties that reduced the number of AirBnB listings by [more than 90%](https://www.wsj.com/real-estate/luxury-homes/the-holdouts-working-around-new-york-citys-airbnb-crackdown-e5eb27bd). We think that our study will provide an interesting point of reference on how this ban may have impacted the importance of various predictors. The other studies, meanwhile, used different data sources and a different set of predictors (e.g. using the number of people a listing could accommodate along with the number of bedrooms/bathrooms as a proxy for room type). We wanted the freedom to use the full set of predictors that our dataset included.
+However, in these studies, we found limitations that led us to conclude that our analysis could still be useful. First, the previous analysis conducted in NYC used data from 2019, before the city implemented a ban on rental properties that reduced the number of AirBnB listings by [more than 90%](https://www.wsj.com/real-estate/luxury-homes/the-holdouts-working-around-new-york-citys-airbnb-crackdown-e5eb27bd). We think that our study will provide an interesting point of reference on how this ban may have impacted the importance of various predictors. The other studies, meanwhile, used different data sources and a different set of predictors (e.g. using the number of people a listing could accommodate along with the number of bedrooms/bathrooms as a proxy for room type). We wanted the freedom to use the full set of predictors from our dataset.
 
 ## Selected Exploratory Data Analysis
+
+We cleaned our data cleaning by parsing the price field to remove the $ from the field and format as numeric. We did not to drop any observations here because the lm function automatically drops observations with NA values and we wanted our analysis to be as representative of the sample as possible.
 
 ### Univariate
 
@@ -52,6 +54,8 @@ listings_clean <- listings |>
 
 ```{r}
 #| label: univariate-eda
+#| fig-width: 6
+#| fig-height: 3.2
 
 availability <- listings_clean |>
   filter(!is.na(availability_365)) |>
@@ -154,6 +158,8 @@ Finally, bedrooms: The most listings have one bedroom, followed by two bedrooms.
 Next, we look at geographic distribution (by borough), along with capacity and prices:
 
 ```{r}
+#| fig-width: 6
+#| fig-height: 3.2
 (bourough + capacity + booking_prices) + 
   plot_layout(ncol = 2, axis_titles = "collect")
 ```
@@ -162,7 +168,7 @@ We find that Manhattan has the most listings, followed by Brooklyn, Queens, the 
 
 Most listings accommodate two guests, but one- and four-guest capacities also appear frequently. The distribution becomes much less common at higher capacities, although a small number of listings accommodate larger groups.
 
-Listing prices (for one night) are strongly right-skewed, with most listings concentrated at lower price points and fewer listings at higher prices. The highest frequency appears around \$50–\$100, and listing counts generally decline as prices increase. A small number of listings approach \$1,000, indicating a long upper tail that may reflect luxury accommodations or potential outliers. *Note – in this dataset, price is for the next available check-in date, which varies across listings. This creates some limitations that we will further explain in the discussion section.*
+Listing prices (one night) are strongly right-skewed, with most listings concentrated at lower price points. The highest frequency appears around \$50–\$100, and listing counts generally decline as prices increase. A small number of listings approach \$1,000, indicating a long upper tail that may reflect luxury accommodations or potential outliers.
 
 ### Multivariate
 
@@ -215,6 +221,8 @@ capacity_price <- listings_clean |>
 ```
 
 ```{r}
+#| fig-width: 6
+#| fig-height: 4
 price_borough + price_room + capacity_price +
   plot_layout(ncol = 2, axis_titles = "collect")
 ```
@@ -252,7 +260,7 @@ Here, we see that the slopes vary for each additional person accommodated when s
 
 # Methodology
 
-To build the model, we started with a group of 7 predictors we selected as being possibly associated with price: availability over the next 365 days, minimum nights required, number of bedrooms, room type, borough, number of accommodates, and review score. We applied a log-transform on price, the response variable, as its distribution is heavily right-skewed. We then used a backward elimination procedure to select the best model using $\text{adjusted} \space R^2$ as the performance metric. This procedure involves removing predictors one a time, checking if the $\text{adjusted} \space R^2$ increases, and then repeating the procedure with a smaller set of predictors until we arrive at the model with the highest $\text{adjusted} \space R^2$. Using this procedure, we arrived at the model with 6 predictors: everything above except number of bedrooms.
+To build the model, we started with a group of 7 predictors we selected as being possibly associated with price: availability over the next 365 days, minimum nights required, number of bedrooms, room type, borough, number of accommodates, and review score. We applied a log-transform on price, the response variable, as its distribution is heavily right-skewed. We then used a backward elimination procedure to select the best model using $\text{adjusted} \space R^2$ as the performance metric. This procedure involves removing predictors one a time, checking if the $\text{adjusted} \space R^2$ increases, and then repeating the procedure with a smaller set of predictors until we arrive at the model with the highest $\text{adjusted} \space R^2$. Using this procedure, we arrived at the model with 6 predictors (everything above except number of bedrooms).
 
 We then explored interaction effects that relate to the room itself and room type, as they may overall describe the room's features well. Therefore, we studied different combinations of interaction effects of number of accommodates, minimum nights, and availability over the next year to find the highest $\text{adjusted} \space R^2$. We arrived at the model that includes an interaction between number of accommodates and room type and minimum nights and room type. This best model has an $R^2$ value of 0.584, meaning about 58.4% of the variability in price is explained by this set of predictors.
 
@@ -270,7 +278,6 @@ price_fit_1 <- lm(log(price) ~ availability_365 + minimum_nights + room_type +
                     neighbourhood_group_cleansed + accommodates + review_scores_rating +
                     accommodates * room_type + minimum_nights * room_type,
                   data = listings_clean)
-
 
 listings_location_offset <- listings_clean |> 
   mutate(
