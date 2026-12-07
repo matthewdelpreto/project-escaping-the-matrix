@@ -5,4 +5,4 @@ by Escaping the Matrix (Eli Coustan, Alex Chu, Matthew Del Preto)
 
 ## Summary
 
-Our project investigates how different listing characteristics correlate with the price of AirBnB listings in NYC.
+In this project, we aim to investigate the relationship between certain characteristics of AirBnB listings and their corresponding occupancy rates (as measured through availability for the next year). We thought this would be interesting to explore, especially in a large, busy, and expensive city like New York.
