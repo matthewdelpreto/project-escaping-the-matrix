@@ -408,13 +408,13 @@ Our analysis found that predictors such as borough, room type, guest capacity, r
 
 Through hypothesis testing, we found statistically significant relationships between all four numerical predictors (availability, minimum stay requirements, guest capacity, and review scores) and nightly price. We also found that how guest capacity and minimum stay requirements relate to nightly price depends on room type.
 
-Our findings help explain why Airbnb prices differ across New York City. Hosts can use these results to compare their listings with similar properties and make more informed pricing decisions. Travelers can also use these findings to better understand why certain locations and room types are more expensive than others. However, our model does not explain all the differences in nightly prices, suggesting that other factors may also play a role.
+Our findings help explain why AirBnB prices differ across New York City. Hosts can use these results to compare their listings with similar properties and make more informed pricing decisions. Travelers can also use these findings to better understand why certain locations and room types are more expensive than others. However, our model does not explain all the differences in nightly prices, suggesting that other factors may also play a role.
 
 ## Limitations
 
-Next, we want to discuss some of the limitations of our model and dataset. The largest one relates to how the price variable is calculated: based on (what appears to be) the next available check-in date. This means, for example, some prices may be for dates in June 2026 while others are further into the year. We considered other ways of accounting for this, such as limiting check-in dates to a specific range, but concluded that would make it harder to generalize our conclusions to the larger population because it would likely exclude properties that are in high demand.
+One major limitation of our model relates to how the price variable is calculated: based on (what appears to be) the next available check-in date. This means, for example, some prices may be for dates in June 2026 while others are further into the year. We considered other ways of accounting for this, such as limiting check-in dates to a specific range, but concluded that would make it harder to generalize our conclusions to the larger population because it would likely exclude properties that are in high demand.
 
-- comparison to other model (eli)
+## Comparison to Previous Work
 
 We thought that it would be interesting to briefly compare how the model created in the other research paper compares to ours. Here are the coefficients of the paper's linear model:
 
@@ -425,30 +425,15 @@ We thought that it would be interesting to briefly compare how the model created
 | `bedrooms`     |     10.6048 |
 | `beds`         |     -1.1402 |
 | `distance`     |     -7.0030 |
+: Regression Coefficients (2022 Paper Based on 2019 Listings)
 
-: Regression Coefficients (2022 Paper)
+*Their measure of location involved conversions of degrees into radians to calculate a distance in km.*
 
-Their model predicts price, not log(price). We found this interesting, because we noticed that price had a right-skewed distribution that would benefit from a log transform. When we looked at the dataset, we noticed that their 2019 data demonstrated this same pattern, yet they did not choose to log-transform their response.
+Their model predicts price, not log(price). We found this interesting, because we noticed that price had a right-skewed distribution that would benefit from a log transform. Unfortunately, their paper did not include a link to their data and their EDA did not include univariate exploration of price, so we could not verify if this was the case for this model as well. We then tried to compare the model using $\text{adjusted} \space R^2$, however they did not include this in their paper. This led us to conclude that our project still adds value to this discussion, even if we cannot quantify how our model is different from theirs, because we have explained our decisions, verified model conditions, and used data collected after the NYC rental ban.
 
-```{r}
-data_2019 <- read_csv("data/AB_NYC_2019.csv")
+## Future Work
 
-data_2019 |>
-  filter(!is.na(price), price < 1000) |>
-  ggplot(aes(x = price)) + 
-  geom_histogram(fill = "#4472A1", color = "white") +
-  labs(
-    title = "Listings by Price (2019 Data)",
-    subtitle = "Per night",
-    x = "Price ($)",
-    y = "Number of Listings"
-  ) +
-  theme_bw()
-
-```
-
-- future work (eli)
-- something profound? (eli)
+In the future, we think there is room to further investigate how other measures of unit cost—such as average price or estimated yearly revenue—could potentially be more useful response variables. We also would suggest that other researchers investigate if measures of location other than latitude and longitude would be able to better account for this variation. 
 
 # AI Disclosure
 
