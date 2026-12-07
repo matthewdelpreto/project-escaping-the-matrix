@@ -28,7 +28,6 @@ listings <- read_csv("data/AirBnB/listings.csv")
 ```
 
 # Introduction
-
 ***Research Question:** What characteristics of AirBnB listings are associated with higher prices in New York City?*
 
 In this project, we aim to investigate the relationship between certain characteristics of AirBnB listings and their corresponding occupancy rates (as measured through availability for the next year). We thought this would be interesting to explore, especially in a large, busy, and expensive city like New York.
@@ -38,15 +37,12 @@ From our own travels, we know that there are many different factors that may inf
 We foresee our potential audience being AirBnB hosts, though we think the findings could have some utility for travelers and AirBnB itself. Hosts may use the analysis to better understand how the AirBnB market works in New York City, what characteristics guests may be more interested in and how their listing compares to others in the same area. Travelers may also find the analysis useful for understanding what factors contribute to booking rates and whether a listing is a "rare find" compared to similar options. AirBnB itself may also find the analysis useful for understanding patterns across listings and locations.
 
 ## Literature Review
-
 This question is certainly not new; many researchers have conducted modeling using various methods to try to answer this question. For example, [this study](https://link.springer.com/article/10.1007/s10287-024-00511-4) examined listings in the Netherlands, and [this one](https://www.mdpi.com/2071-1050/9/9/1635) looked at ones in Nashville. In fact, this sort of analysis has even been conducted in [NYC](https://www.researchgate.net/publication/388827964_What_Factors_Influence_the_Price_of_Airbnb_Listings_in_New_York_City/). While some of these studies used linear regression models in combination with other approaches, we generally found that these studies emphasized the importance of location (among those that included it), along with factors related to the size of the unit (bedrooms, bathrooms, \# of people a listing can accomodate), and review.
 
-However, in these studies, we found limitations that led us to conclude that our analysis could still be useful. First, the previous analysis conducted in NYC used data from 2019, before the city implemented a ban on rental properties that reduced the number of AirBnB listings by [more than 90%](https://www.wsj.com/real-estate/luxury-homes/the-holdouts-working-around-new-york-citys-airbnb-crackdown-e5eb27bd). We think that our study will provide an interesting point of reference on how this ban may have impacted the importance of various predictors. The other studies, meanwhile, used different data sources and a different set of predictors (e.g. using the number of people a listing could accomodate along with the number of bedrooms/bathrooms as a proxy for room type). We wanted the freedom to use the full set of predictors that our dataset included. Further discussion on both of these factors is included in the discussion section.
+However, in these studies, we found limitations that led us to conclude that our analysis could still be useful. First, the previous analysis conducted in NYC used data from 2019, before the city implemented a ban on rental properties that reduced the number of AirBnB listings by [more than 90%](https://www.wsj.com/real-estate/luxury-homes/the-holdouts-working-around-new-york-citys-airbnb-crackdown-e5eb27bd). We think that our study will provide an interesting point of reference on how this ban may have impacted the importance of various predictors. The other studies, meanwhile, used different data sources and a different set of predictors (e.g. using the number of people a listing could accomodate along with the number of bedrooms/bathrooms as a proxy for room type). We wanted the freedom to use the full set of predictors that our dataset included.
 
 ## Selected Exploratory Data Analysis
-
 ### Univariate
-
 ```{r}
 listings_clean <- listings |>
   mutate(price = as.numeric(str_remove(price, "\\$")))
@@ -167,7 +163,6 @@ Most listings accommodate two guests, but one- and four-guest capacities also ap
 Listing prices are strongly right-skewed, with most listings concentrated at lower price points and fewer listings at higher prices. The highest frequency appears around \$50–\$100, and listing counts generally decline as prices increase. A small number of listings approach \$1,000, indicating a long upper tail that may reflect luxury accommodations or potential outliers. *Note – in this dataset, price is for the next available check-in date, which varies across listings. This creates some limitations that we will further explain in the discussion section.*
 
 ### Multivariate
-
 Given our findings in the univariate section, along with our selection of price as the response, we chose to further investigate how price might vary by borough, room type, and nightly price.
 
 ```{r}
@@ -228,12 +223,11 @@ When we look at room type, we find substantial variations in price. Hotel rooms 
 Finally, guest capacity has a positive relationship with nightly price; the fitted regression line increases as the number of guests rises. This suggests that listings accommodating larger groups generally tend to be more expensive. However, considerable variation exists at each guest capacity, with some smaller listings priced relatively high and some larger listings priced relatively low. This indicates that guest capacity may be associated with price.
 
 ### Interaction
-
 Given that our dataset only natively includes one categorical variable (room_type), we will use that as the categorical variable for this section. Specifically, we wanted to look at the relationship between price and availability with the added interaction with room type to see if there appears to be an interaction effect. We were especially interested in this relationship because the other papers we saw during the literature review did not include room type at all.
 
 ```{r}
 #| label: interaction-room-1
-#| fig-width: 5
+#| fig-width: 4
 #| fig-height: 3
 #| fig-align: center 
 
@@ -253,7 +247,6 @@ listings_clean |>
 Here, we see that the slopes vary for each additional accommodate permitted when separated by room type. This suggests a potential interaction between room type and number of accommodates. We would also like to explore other interactions with room-related characteristics, such as minimum nights or availability.
 
 # Methodology
-
 To build the model, we started with a group of 7 predictors we selected as being possibly associated with price, including availability over the next 365 days, minimum nights required, number of bedrooms, room type, borough, number of accommodates, and review score. We applied a log-transform on price, the response variable, as its distribution is heavily right-skewed. Using these predictors as the baseline, we used a backward elimination procedure to select the best model using $\text{adjusted} \space R^2$ as the performance metric. This procedure involves removing predictors one a time, checking if the $\text{adjusted} \space R^2$ increases, and then repeating the procedure with a smaller set of predictors until we arrive at the model with the highest $\text{adjusted} \space R^2$. Using this procedure, we arrived at the model with 6 predictors, including availability over the next 365 days, minimum nights required, room type, borough, number of accommodates, and review score, only missing number of bedrooms.
 
 We then explored interaction effects. We thought it'd be interesting to study the interaction of variables that relate to the room itself and room type, as they may overall describe the room's features well. Therefore, we studied different combinations of interaction effects of number of accommodates, minimum nights, and availability over the next year to find the highest $\text{adjusted} \space R^2$. We arrived at the model that includes an interaction between number of accommodates and room type and minimum nights and room type. This best model has an $R^2$ value of 0.584, meaning about 58.4% of the variability in price is explained by this set of predictors.
@@ -261,7 +254,7 @@ We then explored interaction effects. We thought it'd be interesting to study th
 We did not feel the need to explore further interaction effects for two reasons: 1) we wanted interaction effects to have a clear rationale for why it might matter (e.g. if you are booking a shared room, capacity might not matter as much since you're likely not with a large group), and 2) we wanted to make sure we didn't over-inflate the number of predictors in our model.
 
 Finally, in response to feedback from our presentation, we tried replacing the bourough (neighborhood group) with an adjusted version of latitude and longitude (based on an offset from Times Square, as that was the approach taken by the other NYC paper cited above). This led to a lower $\text{adjusted} \space R^2$ value, so we chose to stick with our existing model.
-
+\footnotesize
 ```{r}
 #| label: initial-modeling
 
@@ -298,20 +291,20 @@ tibble(
 ) |> 
   kable(digits = 3)
 ```
+\normalsize
 
 Final Model:
-
+\footnotesize
 ```{r}
 tidy(price_fit_1, conf.int = TRUE) |>
   kable(digits = 5)
 ```
+\normalsize
 
 ### **Statistical Inference**
-
 To better understand how listing characteristics relate to nightly price, we focused on four numerical predictors in our final model: availability, minimum nights, guest capacity, and review scores. For each of these coefficients, we tested the following hypotheses using a significance level of $\alpha = 0.05$:
 
 $$H_0: \beta_j = 0$$
-
 $$H_A: \beta_j \neq 0$$
 
 If the 95% confidence interval does not contain zero and the p-value is less than 0.05, we reject the null hypothesis.
@@ -321,19 +314,16 @@ Since we log-transformed price, we used the following formula to find the estima
 $$100(e^{\hat{\beta}_j}-1)$$
 
 **Availability and Minimum Nights**
-
 Availability has a positive coefficient, with a 95% confidence interval of (0.00043, 0.00057) and a p-value less than 0.001. Since the confidence interval does not contain zero, we reject the null hypothesis. Each additional available day is associated with about a 0.05% increase in predicted nightly price, holding all other predictors constant. Although this relationship is statistically significant, the change in price per additional day is very small.
 
 Minimum nights has a negative coefficient, with a 95% confidence interval of (-0.01502, -0.01389) and a p-value less than 0.001. Since the confidence interval does not contain zero, we also reject the null hypothesis. For entire homes or apartments, each additional night required for a minimum stay is associated with about a 1.4% decrease in predicted nightly price, holding all other predictors constant.
 
 **Guest Capacity and Review Scores**
-
 Guest capacity and review scores both have positive coefficients, with 95% confidence intervals of (0.11217, 0.12220) and (0.11746, 0.14999), respectively. Neither confidence interval contains zero, and both p-values are less than 0.001, so we reject the null hypothesis for both coefficients.
 
 For entire homes or apartments, each additional guest a listing can accommodate is associated with about a 12.4% increase in predicted nightly price. Similarly, a one-point increase in review score is associated with about a 14.3% increase in predicted nightly price, holding all other predictors constant.
 
 ### **Model Conditions and Diagnostics**
-
 After building the model, we must check model conditions for the predictors and response.
 
 To check linearity and equal variance, we create a plot of residuals versus fitted values to look for any noticeable pattern and that the residuals are equally spread around 0. We took a random sample of 1000 observations to make the visualization easier to interpret.
@@ -356,10 +346,11 @@ ggplot(fit_sample, aes(x = .fitted, y = .resid)) +
 
 Barring a few outliers, are model seems to pass the linearity and equal variance assumptions, as there is no clear pattern, the points are centered around 0, and the variance is relatively consistent. Our sample size is larger than 30, so the normality assumption is also true. Each observation can be assumed to be independent, so the independence assumption also passes.
 
-To check model diagnostics, we can filter observations with high Cook's Distance values.
+To check model diagnostics, we can filter observations with high Cook's Distance values. We find that there are no observations with a Cook's Distance above 1, so there are no points with concerning influence. There are 3 points with a Cook's distance above 0.5, however, due to the size of our dataset, we do not believe these have concerning influence.
 
 ```{r}
 #| label: check's Cook's Distance
+#| include: false
 
 augment(price_fit_1) |>
   filter(.cooksd > 0.5) |>
@@ -367,19 +358,16 @@ augment(price_fit_1) |>
   kable()
 ```
 
-There are no observations with a Cook's Distance above 1, so there are no points with concerning influence. There are 3 points with a Cook's distance above 0.5, however, due to the size of our dataset, we do not believe these have concerning influence.
-
-We can also check for multicollinearity using the variance inflation factor.
-
-The boroughs seem to have some level of multicollinearity, having VIF values above 5. However, none are above 10, so we do not have concerning multicollinearity.
+We can also check for multicollinearity using the variance inflation factor. We find that the boroughs seem to have some level of multicollinearity, having VIF values above 5. However, none are above 10, so we do not have concerning multicollinearity.
 
 Now that conditions and diagnostics have been checked, we can accept our final model.
 
 # Results
-
 Our final model, using the backward elimination procedure as described above, is the following:
 
+\footnotesize
 $$\begin{split}\widehat{\log(\mathrm{price})} ={}&4.165 + 0.001(\mathrm{availability\_365}) \\&- 0.014(\mathrm{minimum\_nights})+ 0.266(\mathrm{Hotel\ room}) \\&- 0.301(\mathrm{Private\ room})- 0.471(\mathrm{Shared\ room}) \\&+ 0.318(\mathrm{Brooklyn})+ 0.541(\mathrm{Manhattan})+ 0.132(\mathrm{Queens}) \\&+ 0.016(\mathrm{Staten\ Island})+ 0.117(\mathrm{accommodates}) \\&+ 0.134(\mathrm{review\_scores\_rating}) \\&- 0.036(\mathrm{Hotel\ room})(\mathrm{accommodates}) \\&+ 0.063(\mathrm{Private\ room})(\mathrm{accommodates}) \\&+ 0.177(\mathrm{Shared\ room})(\mathrm{accommodates}) \\&+ 0.014(\mathrm{minimum\_nights})(\mathrm{Hotel\ room}) \\&- 0.010(\mathrm{minimum\_nights})(\mathrm{Private\ room}) \\&- 0.021(\mathrm{minimum\_nights})(\mathrm{Shared\ room})\end{split}$$
+\normalsize
 
 Some interesting findings can be found about two numerical coefficients.
 
@@ -407,21 +395,7 @@ One major limitation of our model relates to how the price variable is calculate
 
 ## Comparison to Previous Work
 
-We thought that it would be interesting to briefly compare how the model created in the other research paper compares to ours. Here are the coefficients of the paper's linear model:
-
-| Variable       | Coefficient |
-|:---------------|------------:|
-| `accommodates` |     27.7654 |
-| `bathrooms`    |     19.4507 |
-| `bedrooms`     |     10.6048 |
-| `beds`         |     -1.1402 |
-| `distance`     |     -7.0030 |
-
-: Regression Coefficients (2022 Paper Based on 2019 Listings)
-
-*Their measure of location involved conversions of degrees into radians to calculate a distance in km.*
-
-Their model predicts price, not log(price). We found this interesting, because we noticed that price had a right-skewed distribution that would benefit from a log transform. Unfortunately, their paper did not include a link to their data and their EDA did not include univariate exploration of price, so we could not verify if this was the case for this model as well. We then tried to compare the model using $\text{adjusted} \space R^2$, however they did not include this in their paper. This led us to conclude that our project still adds value to this discussion, even if we cannot quantify how our model is different from theirs, because we have explained our decisions, verified model conditions, and used data collected after the NYC rental ban.
+We thought that it would be interesting to briefly compare how the model created in the other research paper compares to ours. Their model predicts price (i.e. not log(price)) using accomodates, bathrooms, bedrooms, beds, and distance (their measure of location involved conversions of degrees into radians to calculate a distance in km). We found this interesting, because we noticed that price had a right-skewed distribution in our data that benefitted from a log transform. Unfortunately, their paper did not include a link to their data and their EDA did not include univariate exploration of price, so we could not verify if this was the case for this data as well. We then tried to compare the model using $\text{adjusted} \space R^2$, however they did not include this in their paper. This led us to conclude that our project still adds value to this discussion, even if we cannot quantify how our model is different from theirs, because we have explained our decisions, verified model conditions, and used data collected after the NYC rental ban.
 
 ## Future Work
 
